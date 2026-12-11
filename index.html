@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sakhi – Women's Health & Wellness</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+<header>
+  <h1>Sakhi<span>your health companion</span></h1>
+  <nav>
+    <button data-tab="dash" class="on">Dashboard</button>
+    <button data-tab="track">Track</button>
+    <button data-tab="report">Reports</button>
+    <button data-tab="chat">Ask Sakhi</button>
+    <button data-tab="learn">Learn</button>
+    <button data-tab="care">Find care</button>
+  </nav>
+</header>
+<main>
+<section id="dash" class="tab on">
+  <div class="hero"><div><h2 id="greet">Hello</h2><p id="insight">Log how you feel today to see your trends here.</p></div>
+  <div class="ring"><b id="score">–</b><small>wellness score</small></div></div>
+  <div class="grid">
+    <div class="card"><h3>Mood, energy &amp; stress</h3><canvas id="c1"></canvas></div>
+    <div class="card"><h3>Common symptoms</h3><canvas id="c2"></canvas></div>
+    <div class="card"><h3>Mood by cycle phase</h3><canvas id="c3"></canvas></div>
+    <div class="card"><h3>Sleep &amp; water</h3><canvas id="c4"></canvas></div>
+  </div>
+</section>
+
+<section id="track" class="tab">
+  <div class="card wide"><h3>How are you today?</h3>
+    <button class="soft" id="micLog">🎤 Speak your log</button> <span id="heard" class="muted"></span>
+    <div class="sliders" id="sliders"></div>
+    <label>Cycle phase <select id="phase"><option>Not sure</option><option>Period</option><option>Follicular</option><option>Ovulation</option><option>Luteal</option></select></label>
+    <div class="chips" id="chips"></div>
+    <textarea id="note" placeholder="Journal: anything on your mind?"></textarea>
+    <button class="main" id="saveLog">Save today's log</button>
+    <button class="soft" id="breathe">Breathing exercise</button>
+    <div id="bubble" hidden><div class="orb"></div><p>Breathe with the circle…</p></div>
+  </div>
+</section>
+
+<section id="report" class="tab">
+  <div class="card wide"><h3>Understand your medical report</h3>
+    <p class="muted">Upload a lab report or prescription (PDF, JPG or PNG). Sakhi explains it in simple words.</p>
+    <input type="file" id="file" accept=".pdf,image/jpeg,image/png">
+    <button class="main" id="analyze">Create report</button>
+    <div id="out" class="md"></div>
+    <button class="soft" id="print" hidden>Print / save as PDF</button>
+    <button class="soft" id="readOut" hidden>🔊 Read aloud</button>
+  </div>
+</section>
+
+<section id="chat" class="tab">
+  <div class="card wide chatbox"><h3>Ask Sakhi</h3>
+    <div id="msgs"><div class="bot">Hi, I'm Sakhi. Ask me about periods, PCOS, sleep, stress, or anything on your mind.</div></div>
+    <div class="row"><button class="soft" id="micChat">🎤</button><input id="q" placeholder="Type or speak your question"><button class="main" id="send">Send</button></div>
+    <label class="muted"><input type="checkbox" id="speakOn"> Read replies aloud</label>
+  </div>
+</section>
+
+<section id="learn" class="tab">
+  <div class="grid"><div class="card"><h3>Your cycle at a glance</h3><canvas id="c5"></canvas></div>
+  <div class="card" id="topics"></div></div>
+</section>
+
+<section id="care" class="tab">
+  <div class="card wide"><h3>Help &amp; helplines (India)</h3>
+    <ul class="care">
+      <li><b>112</b> Emergency</li>
+      <li><b>181</b> Women helpline</li>
+      <li><b>14416</b> Tele-MANAS mental health support</li>
+    </ul>
+    <p class="muted">Find a gynaecologist, counsellor or lab near you:</p>
+    <button class="main" onclick="window.open('https://www.google.com/maps/search/gynaecologist+near+me')">Gynaecologists near me</button>
+    <button class="soft" onclick="window.open('https://www.google.com/maps/search/counsellor+near+me')">Counsellors near me</button>
+  </div>
+</section>
+</main>
+<footer>Sakhi gives information and tracking, not diagnosis. See a doctor for medical decisions. Your logs stay in this browser.</footer>
+<script src="app.js"></script>
+</body>
+</html>
