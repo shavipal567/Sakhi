@@ -1,91 +1,283 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sakhi – Women's Health & Wellness</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#742b52">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.186.1/examples/jsm/"}}</script>
+
+<title>Sakhi 2.0 — Know your body. Be heard.</title>
+<meta name="description" content="Private women's health tracker with cycle-aware insights, a 3D anatomy atlas, plain-language report explainer and a doctor-ready summary.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
 </head>
 <body>
-<header>
-  <h1>Sakhi<span>your health companion</span></h1>
-  <nav>
-    <button data-tab="dash" class="on">Dashboard</button>
-    <button data-tab="track">Track</button>
-    <button data-tab="report">Reports</button>
-    <button data-tab="chat">Ask Sakhi</button>
-    <button data-tab="learn">Learn</button>
-    <button data-tab="care">Find care</button>
+<div class="app-shell">
+<aside class="sidebar" id="sidebar">
+  <a class="brand" href="#"><span class="brand-mark">S</span><span><b>Sakhi</b><small>WOMEN'S WELLNESS</small></span></a>
+  <div class="side-label">YOUR SPACE</div>
+  <nav id="navigation" aria-label="Main navigation">
+    <button class="nav-item active" data-view="dashboard"><span>⌂</span> Overview</button>
+    <button class="nav-item" data-view="physical"><span>♡</span> Physical health</button>
+    <button class="nav-item" data-view="mental"><span>☼</span> Mental wellness</button>
+    <button class="nav-item" data-view="cycle"><span>◷</span> Cycle calendar</button>
+    <button class="nav-item" data-view="anatomy"><span>✿</span> Anatomy explorer</button>
+    <button class="nav-item" data-view="reports"><span>▤</span> Medical reports</button>
+    <button class="nav-item" data-view="analytics"><span>⌁</span> Analytics</button>
+    <button class="nav-item" data-view="assistant"><span>✧</span> Ask Sakhi</button>
+    <button class="nav-item" data-view="library"><span>▧</span> Health library</button>
   </nav>
+  <div class="sidebar-bottom">
+    <div class="privacy-card"><span>◈</span><div><b>Your data, your choice</b><small>Logs are stored in this browser.</small></div></div>
+    <button class="nav-item" data-view="settings"><span>⚙</span> Settings & privacy</button>
+  </div>
+</aside>
+<main class="main-area">
+<header class="topbar">
+  <button class="icon-btn mobile-menu" id="menuToggle" aria-label="Open navigation menu" aria-expanded="false">☰</button>
+  <div><div class="eyebrow" id="todayLabel">YOUR WELLNESS SPACE</div><h1 id="pageTitle">Your overview</h1></div>
+  <div class="top-actions"><span class="local-pill"><i></i> Your private space</span><button class="avatar" id="profileBtn" title="Profile">S</button></div>
 </header>
-<main>
-<section id="dash" class="tab on">
-  <div class="hero"><div><h2 id="greet">Hello</h2><p id="insight">Log how you feel today to see your trends here.</p></div>
-  <div class="ring"><b id="score">–</b><small>wellness score</small></div></div>
-  <div class="grid">
-    <div class="card"><h3>Mood, energy &amp; stress</h3><canvas id="c1"></canvas></div>
-    <div class="card"><h3>Common symptoms</h3><canvas id="c2"></canvas></div>
-    <div class="card"><h3>Mood by cycle phase</h3><canvas id="c3"></canvas></div>
-    <div class="card"><h3>Sleep &amp; water</h3><canvas id="c4"></canvas></div>
+<div class="content">
+<div class="quote-ribbon" aria-live="polite">
+  <span class="quote-spark">✦</span>
+  <div><span class="quote-kicker">A THOUGHT FOR TODAY</span><p id="dailyQuote">Your body deserves curiosity, not criticism.</p></div>
+  <span class="quote-count" id="quoteCount">01 / 40</span>
+</div>
+<section class="view active" id="view-dashboard">
+  <div class="welcome-panel">
+    <div><span class="eyebrow light">A LITTLE CHECK-IN GOES A LONG WAY</span><h2 id="greeting">Hello, welcome back.</h2><p>Your health is more than a number. Notice patterns, learn what your body is telling you, and take things one day at a time.</p><button class="btn btn-light" data-go="physical">Log today's health <span>→</span></button></div>
+    <div class="welcome-art"><div class="art-orbit orbit-a"></div><div class="art-orbit orbit-b"></div><div class="art-flower">✿</div><div class="art-caption">CARE<br>IN EVERY<br>SEASON</div></div>
+  </div>
+  <section class="start-here-panel" aria-label="Getting started">
+    <div class="start-here-heading"><div><span class="eyebrow">A SIMPLE PLACE TO BEGIN</span><h3>Your space, your pace</h3><p>You do not need to fill everything in. Choose one thing that feels useful today.</p></div><span class="start-spark">✦</span></div>
+    <div class="start-here-actions">
+      <button data-go="physical"><span class="start-icon">♡</span><span><b>Check in</b><small>Log symptoms, energy or sleep</small></span><span class="start-arrow">→</span></button>
+      <button data-go="cycle"><span class="start-icon">◷</span><span><b>Track your cycle</b><small>Add period dates and see patterns</small></span><span class="start-arrow">→</span></button>
+      <button data-go="anatomy"><span class="start-icon">✿</span><span><b>Explore your body</b><small>Learn with the interactive 3D atlas</small></span><span class="start-arrow">→</span></button>
+    </div>
+  </section>
+  <div class="section-heading"><div><span class="eyebrow">YOUR SNAPSHOT</span><h2>Today at a glance</h2></div><span class="muted" id="snapshotDate"></span></div>
+  <div class="metric-grid">
+    <article class="metric-card"><div class="metric-top"><span>Mood</span><span class="metric-icon pink">☼</span></div><strong id="dashMood">—</strong><small id="moodCaption">Add today's check-in</small><div class="mini-track"><i id="moodBar"></i></div></article>
+    <article class="metric-card"><div class="metric-top"><span>Energy</span><span class="metric-icon peach">⚡</span></div><strong id="dashEnergy">—</strong><small id="energyCaption">Your energy matters</small><div class="mini-track"><i id="energyBar"></i></div></article>
+    <article class="metric-card"><div class="metric-top"><span>Sleep</span><span class="metric-icon lilac">☾</span></div><strong id="dashSleep">—</strong><small>Hours last night</small><div class="mini-track"><i id="sleepBar"></i></div></article>
+    <article class="metric-card"><div class="metric-top"><span>Cycle day</span><span class="metric-icon mint">◷</span></div><strong id="dashCycle">—</strong><small id="cycleCaption">Add period dates in calendar</small><div class="mini-track"><i id="cycleBar"></i></div></article>
+  </div>
+  <div class="dashboard-grid">
+    <article class="panel chart-panel"><div class="panel-heading"><div><span class="eyebrow">RECENT PATTERNS</span><h3>Mood, energy & stress</h3></div><span class="tag">Last 14 logs</span></div><canvas id="overviewChart" height="115"></canvas><p class="chart-foot">Patterns are observations, not diagnoses.</p></article>
+    <article class="panel"><div class="panel-heading"><div><span class="eyebrow">GENTLE REMINDER</span><h3>Your daily care</h3></div><span class="metric-icon pink">♡</span></div><div class="care-list"><div><b>01</b><span>Drink water regularly</span></div><div><b>02</b><span>Make room for rest</span></div><div><b>03</b><span>Check in with yourself</span></div></div><button class="text-btn" data-go="mental">Open mental wellness →</button></article>
+    <article class="panel chart-panel"><div class="panel-heading"><div><span class="eyebrow">BODY SIGNALS</span><h3>Symptoms you've logged</h3></div></div><canvas id="symptomChart" height="145"></canvas></article>
+    <article class="panel"><div class="panel-heading"><div><span class="eyebrow">QUICK ACCESS</span><h3>Explore Sakhi</h3></div></div><div class="quick-links"><button data-go="anatomy"><span>✿</span><div><b>Learn your anatomy</b><small>Explore organs and body systems</small></div>→</button><button data-go="reports"><span>▤</span><div><b>Understand a report</b><small>Upload a PDF or image</small></div>→</button><button data-go="assistant"><span>✧</span><div><b>Ask a question</b><small>Talk or type to Sakhi</small></div>→</button></div></article>
   </div>
 </section>
 
-<section id="track" class="tab">
-  <div class="card wide"><h3>How are you today?</h3>
-    <button class="soft" id="micLog">🎤 Speak your log</button> <span id="heard" class="muted"></span>
-    <div class="sliders" id="sliders"></div>
-    <label>Cycle phase <select id="phase"><option>Not sure</option><option>Period</option><option>Follicular</option><option>Ovulation</option><option>Luteal</option></select></label>
-    <div class="chips" id="chips"></div>
-    <textarea id="note" placeholder="Journal: anything on your mind?"></textarea>
-    <button class="main" id="saveLog">Save today's log</button>
-    <button class="soft" id="breathe">Breathing exercise</button>
-    <div id="bubble" hidden><div class="orb"></div><p>Breathe with the circle…</p></div>
+<section class="view" id="view-physical">
+  <div class="intro-row"><div><span class="eyebrow">LISTEN TO YOUR BODY</span><h2>Physical health tracker</h2><p>Log symptoms, cycle details and everyday health signals. Use the rating buttons or enter a number yourself.</p></div><span class="section-emoji">♡</span></div>
+  <form id="physicalForm" class="panel form-panel">
+    <div class="form-section"><h3>Daily body check-in</h3><p class="muted">Ratings are personal tracking tools, not clinical measurements.</p>
+      <div class="rating-grid" id="physicalRatings"></div>
+    </div>
+    <div class="form-section two-col">
+      <label>Sleep last night (hours)<input type="number" name="sleep" min="0" max="24" step=".5" placeholder="e.g. 7.5"></label>
+      <label>Water intake (glasses)<input type="number" name="water" min="0" max="30" step="1" placeholder="e.g. 8"></label>
+      <label>Movement / activity<select name="activity"><option value="">Choose one</option><option>Rest day</option><option>Light movement</option><option>Moderate activity</option><option>Intense activity</option></select></label>
+      <label>Appetite<select name="appetite"><option value="">Choose one</option><option>Lower than usual</option><option>Usual</option><option>Higher than usual</option></select></label>
+    </div>
+    <div class="form-section"><h3>Symptoms</h3><p class="muted">Select any that apply. You can add your own below.</p><div class="chip-grid" id="physicalSymptoms"></div><div class="inline-add"><input id="customPhysicalSymptom" placeholder="Add a symptom (e.g. pelvic discomfort)"><button class="btn btn-outline" type="button" id="addPhysicalSymptom">Add</button></div></div>
+    <div class="form-section two-col">
+      <label>Bleeding / flow<select name="flow"><option value="">Not applicable / not sure</option><option>Spotting</option><option>Light</option><option>Moderate</option><option>Heavy</option></select></label>
+      <label>Discharge (optional)<select name="discharge"><option value="">Prefer not to say / not sure</option><option>None noticed</option><option>Clear / stretchy</option><option>White / creamy</option><option>Other change noticed</option></select></label>
+    </div>
+    <label class="full-label">Notes about your body<textarea name="notes" rows="3" placeholder="Anything you noticed today, triggers, medication taken, or questions for your clinician…"></textarea></label>
+    <div class="form-actions"><button class="btn btn-primary" type="submit">Save physical check-in</button><span class="muted" id="physicalSaved"></span></div>
+  </form>
+  <div class="panel"><div class="panel-heading"><div><span class="eyebrow">YOUR HISTORY</span><h3>Recent physical logs</h3></div></div><div id="physicalHistory" class="history-list"></div></div>
+</section>
+
+<section class="view" id="view-mental">
+  <div class="intro-row"><div><span class="eyebrow">YOUR FEELINGS MATTER</span><h2>Mental wellness</h2><p>A private space to notice emotions, stress, energy and what might help today.</p></div><span class="section-emoji">☼</span></div>
+  <div class="mental-layout">
+    <form id="mentalForm" class="panel form-panel">
+      <h3>How are you feeling?</h3><p class="muted">There is no right answer. Choose what feels closest.</p>
+      <div class="form-section" id="mentalRatings"></div>
+      <div class="form-section"><h3>What is taking up space in your mind?</h3><div class="chip-grid" id="mentalTags"></div></div>
+      <label class="full-label">Journal / private notes<textarea name="journal" rows="5" placeholder="Write freely. This stays in your browser unless you choose to export it…"></textarea></label>
+      <label class="full-label">What might support you today?<select name="support"><option value="">Choose if helpful</option><option>Rest</option><option>Talk to someone I trust</option><option>Movement or fresh air</option><option>Quiet time</option><option>Professional support</option><option>Not sure yet</option></select></label>
+      <button class="btn btn-primary" type="submit">Save mental check-in</button><span class="muted" id="mentalSaved"></span>
+    </form>
+    <div class="panel breathe-panel"><span class="eyebrow">PAUSE WITH SAKHI</span><h3>A small breathing break</h3><p class="muted">Follow the circle at a comfortable pace. Stop if you feel dizzy or uncomfortable.</p><div class="breath-circle" id="breathCircle"><span id="breathText">Ready?</span></div><div class="center"><button class="btn btn-outline" id="breathStart">Start breathing</button></div><p class="muted center" id="breathHint">A gentle 1-minute reset</p><hr><h4>When to reach out</h4><p class="small-copy">If difficult feelings persist, interfere with daily life, or feel overwhelming, consider speaking with a qualified mental health professional or someone you trust. If you may be in immediate danger, contact local emergency services.</p></div>
+  </div>
+  <div class="panel"><div class="panel-heading"><div><span class="eyebrow">REFLECTION</span><h3>Mood over time</h3></div></div><canvas id="mentalChart" height="100"></canvas></div>
+</section>
+
+<section class="view" id="view-cycle">
+  <div class="intro-row"><div><span class="eyebrow">YOUR CYCLE, YOUR PATTERN</span><h2>Cycle calendar</h2><p>Record period start dates and observe your own cycle history. Predictions are estimates, not guarantees.</p></div><span class="section-emoji">◷</span></div>
+  <div class="cycle-layout">
+    <article class="panel calendar-panel"><div class="calendar-head"><button class="icon-btn" id="prevMonth">‹</button><h3 id="calendarMonth"></h3><button class="icon-btn" id="nextMonth">›</button></div><div class="calendar-grid weekdays"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div><div class="calendar-grid" id="calendarDays"></div><div class="calendar-legend"><span><i class="period-dot"></i> Period logged</span><span><i class="selected-dot"></i> Selected day</span></div></article>
+    <article class="panel"><span class="eyebrow">CYCLE NOTES</span><h3>Log a period</h3><form id="periodForm"><label>Period start date<input type="date" name="start" required></label><label>Period end date (optional)<input type="date" name="end"></label><label>Flow<select name="flow"><option>Not recorded</option><option>Light</option><option>Moderate</option><option>Heavy</option></select></label><button class="btn btn-primary" type="submit">Save period dates</button></form><hr><div class="cycle-stat"><small>Average cycle length</small><b id="avgCycle">—</b></div><div class="cycle-stat"><small>Last recorded period</small><b id="lastPeriod">—</b></div><p class="small-copy muted">Cycle length is counted from the first day of one period to the first day of the next. The calendar does not diagnose fertility or predict ovulation reliably.</p><div id="periodHistory" class="history-list"></div></article>
   </div>
 </section>
 
-<section id="report" class="tab">
-  <div class="card wide"><h3>Understand your medical report</h3>
-    <p class="muted">Upload a lab report or prescription (PDF, JPG or PNG). Sakhi explains it in simple words.</p>
-    <input type="file" id="file" accept=".pdf,image/jpeg,image/png">
-    <button class="main" id="analyze">Create report</button>
-    <div id="out" class="md"></div>
-    <button class="soft" id="print" hidden>Print / save as PDF</button>
-    <button class="soft" id="readOut" hidden>🔊 Read aloud</button>
+<section class="view" id="view-anatomy">
+  <div class="intro-row anatomy-intro">
+    <div>
+      <span class="eyebrow">SAKHI LEARNING LAB · INTERACTIVE 3D</span>
+      <h2>Female reproductive anatomy</h2>
+      <p>Explore the actual 3D anatomical model. Rotate it freely, select individual structures and understand how each part relates to the rest of the reproductive system.</p>
+    </div>
+    <span class="section-emoji">✿</span>
   </div>
+
+  <div class="organui-exact-layout">
+    <main class="organui-main">
+      <section class="organui-model-card">
+        <header class="organui-model-head">
+          <div>
+            <span class="eyebrow">3D ANATOMICAL REFERENCE MODEL</span>
+            <h3>Uterus, tubes, ovaries & supporting structures</h3>
+            <p id="anatomyLoadStatus" role="status">Preparing the model…</p>
+          </div>
+          <span class="organui-ready-pill" id="anatomyReadyPill">● LOADING</span>
+        </header>
+        <div class="organui-model-stage">
+          <div class="organui-model-stage-top"><span>ANTERIOR · FRONT VIEW</span><span>INTERACTIVE MODEL</span></div>
+          <div id="sakhiAnatomyCanvas" class="organui-canvas" aria-label="Interactive three-dimensional model of the female reproductive system">
+            <div class="organui-loading" id="anatomyLoading">
+              <div class="organui-loader"></div>
+              <b>Preparing the 3D anatomy</b>
+              <span id="anatomyLoadingText">Loading the 27 named structures…</span>
+            </div>
+          </div>
+          <div class="organui-model-selected" id="anatomyFloatingLabel" hidden></div>
+          <div class="organui-model-hint">Drag to rotate <i></i> Scroll or pinch to zoom <i></i> Click a structure to select</div>
+        </div>
+        <div class="organui-toolbar">
+          <div class="organui-view-group" aria-label="Anatomical camera views">
+            <button type="button" data-organui-view="Anterior" class="active" disabled>Front</button>
+            <button type="button" data-organui-view="Superior" disabled>Top</button>
+            <button type="button" data-organui-view="Left lateral" disabled>Side</button>
+          </div>
+          <div class="organui-zoom-group">
+            <button type="button" data-organui-action="zoom-in" aria-label="Zoom in" disabled>＋</button>
+            <button type="button" data-organui-action="zoom-out" aria-label="Zoom out" disabled>−</button>
+            <button type="button" data-organui-action="reset" disabled>↺ Reset view</button>
+          </div>
+        </div>
+        <div class="organui-visibility-toolbar">
+          <button type="button" data-organui-action="restore" disabled>Show all structures</button>
+          <button type="button" data-organui-action="isolate" disabled>Focus selected</button>
+          <button type="button" data-organui-action="hide" disabled>Hide selected</button>
+          <span id="anatomyVisibleCount">25 / 27 visible</span>
+        </div>
+        <div class="organui-lab" role="group" aria-label="Visualisation controls">
+          <div class="organui-lab-row">
+            <label class="organui-slider"><span>Explode</span><input type="range" id="anatomyExplode" min="0" max="100" value="0" disabled aria-label="Explode the model"></label>
+            <label class="organui-slider"><span>X-ray</span><input type="range" id="anatomyXray" min="5" max="60" value="22" disabled aria-label="Transparency of unselected structures"></label>
+            <button type="button" data-organui-action="spin" aria-pressed="false" disabled>⟳ Auto-rotate</button>
+            <button type="button" data-organui-action="snapshot" disabled>⤓ Save image</button>
+          </div>
+          <div class="organui-lab-row">
+            <span class="organui-mini-label">SHOW GROUPS</span>
+            <div id="anatomyGroupChips" class="organui-chips"></div>
+          </div>
+          <div class="organui-lab-row">
+            <label class="organui-phase"><span class="organui-mini-label">CYCLE PHASE</span>
+              <select id="anatomyPhase" disabled aria-label="Highlight the structures most active in a cycle phase">
+                <option value="off">Off</option>
+                <option value="current">My current phase (from my logs)</option>
+                <option value="Menstrual">Menstrual</option>
+                <option value="Follicular">Follicular</option>
+                <option value="Ovulation window">Ovulation window</option>
+                <option value="Luteal">Luteal</option>
+              </select></label>
+            <p id="anatomyPhaseNote" class="organui-phase-note" hidden></p>
+          </div>
+        </div>
+      </section>
+
+      <section class="organui-tour">
+        <div class="organui-tour-icon">✧</div>
+        <div class="organui-tour-copy">
+          <span class="eyebrow">GUIDED LEARNING</span>
+          <h3 id="organuiTourTitle">Explore the reproductive system step by step</h3>
+          <p id="organuiTourText">Start a short guided tour through the uterus, cervix, uterine tubes, ovaries and fimbriae.</p>
+        </div>
+        <div class="organui-tour-controls">
+          <span id="organuiTourCount">5 guided stops</span>
+          <div><button type="button" id="organuiTourBack" disabled>Back</button><button type="button" id="organuiTourNext" disabled>Start tour →</button></div>
+        </div>
+      </section>
+    </main>
+
+    <aside class="organui-explorer">
+      <section class="organui-selected-panel">
+        <div class="organui-panel-kicker"><span class="eyebrow">STRUCTURE DETAILS</span><span id="anatomySelectedGroup">SELECT A PART</span></div>
+        <div class="organui-selected-title"><span id="anatomySelectedColor"></span><h3 id="anatomySelectedName">Explore the model</h3></div>
+        <p id="anatomySelectedText">Click any structure in the 3D model or select a name below to highlight it and learn its function.</p>
+        <div id="anatomyRelated" class="organui-related" hidden></div>
+        <div id="anatomyWhy" class="organui-why" hidden></div>
+        <div class="organui-selection-tip">The selected structure glows in its anatomical colour. Surrounding structures become translucent so you can see its position.</div>
+      </section>
+
+      <section class="organui-index-panel">
+        <header class="organui-index-head"><div><span class="eyebrow">ANATOMY INDEX</span><h3>Explore each part</h3></div><span>27 STRUCTURES</span></header>
+        <label class="organui-search"><span>⌕</span><input id="anatomySearch" type="search" placeholder="Search uterus, ovary, ligament…" aria-label="Search anatomy structures"></label>
+        <div id="anatomyStructureList" class="organui-structure-list"></div>
+      </section>
+    </aside>
+  </div>
+
+  <div class="organui-model-notes">
+    <p><b>About this 3D model.</b> The model contains 27 selectable structures: regions of the uterus and cervix, vagina, both uterine tubes and their regions, ovaries, supporting ligaments, uterine arteries and veins, and the urinary bladder for context.</p>
+    <p><b>Model coverage.</b> This particular asset does not include pelvic bones, the vulva or pelvic floor. It is a 3D educational reference, not a complete pelvic model or a diagnostic tool. Its source repository states that expert anatomical review is pending.</p>
+  </div>
+  <div class="anatomy-credit"><b>Model attribution</b><p id="anatomyCredit">HuBMAP Human Reference Atlas 3D Reference Object Library, adapted by OrganUI. CC BY 4.0.</p></div>
 </section>
 
-<section id="chat" class="tab">
-  <div class="card wide chatbox"><h3>Ask Sakhi</h3>
-    <div id="msgs"><div class="bot">Hi, I'm Sakhi. Ask me about periods, PCOS, sleep, stress, or anything on your mind.</div></div>
-    <div class="row"><button class="soft" id="micChat">🎤</button><input id="q" placeholder="Type or speak your question"><button class="main" id="send">Send</button></div>
-    <label class="muted"><input type="checkbox" id="speakOn"> Read replies aloud</label>
+<section class="view" id="view-reports">
+  <div class="intro-row"><div><span class="eyebrow">MAKE REPORTS EASIER TO UNDERSTAND</span><h2>Medical report studio</h2><p>Upload a PDF or image. Sakhi extracts text, organises what it can read and can ask the AI backend for a plain-language explanation.</p></div><span class="section-emoji">▤</span></div>
+  <div class="report-grid">
+    <div class="panel upload-panel"><div class="upload-drop" id="dropZone"><div class="upload-icon">↑</div><h3>Drop a report here</h3><p>or choose a file from your device</p><input type="file" id="reportFile" accept=".pdf,.jpg,.jpeg,.png,.webp"><label for="reportFile" class="btn btn-outline">Choose PDF or image</label><small>PDF, JPG, PNG or WEBP · up to 15 MB</small></div><div id="fileMeta" class="file-meta"></div><button class="btn btn-primary full-btn" id="extractReport" disabled>Extract report text</button><p class="small-copy muted">Files are processed in your browser for text extraction. AI analysis sends extracted text to the configured backend only when you select “Explain with AI”. Review the privacy settings before sharing sensitive documents.</p></div>
+    <div class="panel"><span class="eyebrow">YOUR CONSOLIDATED REPORT</span><h3>Report workspace</h3><div id="reportOutput" class="report-output empty-state">Your extracted text and explanations will appear here.</div><div class="report-actions"><button class="btn btn-outline" id="explainReport" disabled>Explain with AI</button><button class="btn btn-outline" id="downloadReport" disabled>Export report</button><button class="btn btn-quiet" id="printReport" disabled>Print</button></div></div>
   </div>
+  <div class="panel"><h3>How to read this safely</h3><div class="safety-grid"><div><b>01 · Context matters</b><p>Reference ranges vary by laboratory, age, pregnancy status, medications and clinical context.</p></div><div><b>02 · No automated diagnosis</b><p>Extraction can misread scans. Verify every value against the original document.</p></div><div><b>03 · Clinician review</b><p>Use the summary to prepare questions. Do not start, stop or change treatment based only on this tool.</p></div></div></div>
 </section>
 
-<section id="learn" class="tab">
-  <div class="grid"><div class="card"><h3>Your cycle at a glance</h3><canvas id="c5"></canvas></div>
-  <div class="card" id="topics"></div></div>
+<section class="view" id="view-analytics">
+  <div class="intro-row"><div><span class="eyebrow">NOTICE PATTERNS, NOT PERFECTION</span><h2>Your health analytics</h2><p>Explore your logs over time. Visualisations appear as you add records.</p></div><span class="section-emoji">⌁</span></div>
+  <div class="analytics-grid"><article class="panel"><span class="eyebrow">WELLNESS SIGNALS</span><h3>Mood, stress & energy</h3><canvas id="analyticsMood" height="150"></canvas></article><article class="panel"><span class="eyebrow">REST & ROUTINE</span><h3>Sleep and hydration</h3><canvas id="analyticsSleep" height="150"></canvas></article><article class="panel"><span class="eyebrow">SYMPTOM FREQUENCY</span><h3>Most logged symptoms</h3><canvas id="analyticsSymptoms" height="150"></canvas></article><article class="panel"><span class="eyebrow">CYCLE OBSERVATIONS</span><h3>Recorded cycle lengths</h3><canvas id="analyticsCycle" height="150"></canvas></article></div>
+  <div class="panel"><div class="panel-heading"><div><span class="eyebrow">YOUR DATA</span><h3>Export your records</h3></div><button class="btn btn-outline" id="exportData">Download my data (JSON)</button></div><p class="muted">Export a copy of your logs, cycle dates and report summaries. Keep it somewhere private.</p></div>
 </section>
 
-<section id="care" class="tab">
-  <div class="card wide"><h3>Help &amp; helplines (India)</h3>
-    <ul class="care">
-      <li><b>112</b> Emergency</li>
-      <li><b>181</b> Women helpline</li>
-      <li><b>14416</b> Tele-MANAS mental health support</li>
-    </ul>
-    <p class="muted">Find a gynaecologist, counsellor or lab near you:</p>
-    <button class="main" onclick="window.open('https://www.google.com/maps/search/gynaecologist+near+me')">Gynaecologists near me</button>
-    <button class="soft" onclick="window.open('https://www.google.com/maps/search/counsellor+near+me')">Counsellors near me</button>
+<section class="view" id="view-assistant">
+  <div class="intro-row"><div><span class="eyebrow">A SUPPORTIVE PLACE TO ASK</span><h2>Ask Sakhi</h2><p>Ask general women's health and wellness questions. AI answers require a configured backend; offline educational prompts are available too.</p></div><span class="section-emoji">✧</span></div>
+  <div class="chat-layout panel"><div class="chat-header"><div class="assistant-avatar">S</div><div><b>Sakhi assistant</b><small><i class="online-dot"></i> Health education · not a clinician</small></div><button class="icon-btn" id="clearChat" title="Clear chat">⌫</button></div><div id="chatMessages" class="chat-messages"><div class="chat-bubble bot-bubble">Hi, I'm Sakhi. I can help explain general health topics, prepare questions for a clinician, or help you reflect on your wellness logs. What would you like to explore?</div></div><div class="suggested-prompts"><button>What happens during a menstrual cycle?</button><button>What is the difference between the vulva and vagina?</button><button>How can I prepare for a gynaecology appointment?</button></div><form id="chatForm" class="chat-compose"><button type="button" class="icon-btn" id="chatMic" title="Speak your question">🎙</button><input name="question" id="chatQuestion" placeholder="Type a question or use the microphone…" autocomplete="off"><button class="btn btn-primary">Send ↑</button></form><div class="chat-options"><label><input type="checkbox" id="speakReplies"> Read replies aloud</label><span id="voiceStatus">Voice availability depends on your browser.</span></div></div>
+</section>
+
+<section class="view" id="view-library">
+  <div class="intro-row"><div><span class="eyebrow">KNOWLEDGE IS CARE</span><h2>Women's health library</h2><p>Accessible learning notes to help you understand your body and prepare for conversations with health professionals.</p></div><span class="section-emoji">▧</span></div>
+  <div class="library-grid" id="libraryCards"></div>
+</section>
+
+<section class="view" id="view-settings">
+  <div class="intro-row"><div><span class="eyebrow">YOUR SPACE, YOUR SETTINGS</span><h2>Settings & privacy</h2><p>Choose how Sakhi stores information and connects to optional AI features.</p></div><span class="section-emoji">⚙</span></div>
+  <div class="settings-grid">
+    <article class="panel"><h3>Personal preferences</h3><label>What should Sakhi call you?<input id="userName" placeholder="Your preferred name"></label><label>Preferred language<select id="voiceLanguage"><option value="en-IN">English (India)</option><option value="hi-IN">Hindi</option><option value="en-US">English (US)</option></select></label><button class="btn btn-primary" id="saveSettings">Save preferences</button></article>
+    <article class="panel"><h3>Privacy controls</h3><p class="muted">Your tracker data is stored in this browser's local storage. Anyone with access to this browser profile may be able to view it.</p><button class="btn btn-outline" id="exportDataSettings">Export all data</button><button class="btn btn-danger" id="deleteData">Delete all local Sakhi data</button><p class="small-copy muted">Deleting local data cannot remove copies you previously exported or information sent to an external service.</p></article>
+    <article class="panel"><h3>AI connection</h3><p class="muted">AI features connect to your own backend endpoint. Never put a secret API key in browser code.</p><label>Backend URL<input id="apiUrl" placeholder="/api/assistant (default)"></label><button class="btn btn-outline" id="testApi">Test connection</button><span id="apiStatus" class="muted"></span></article>
+    <article class="panel"><h3>Voice & accessibility</h3><p class="muted">Speech recognition and read-aloud availability depend on your browser, device, language settings and permissions.</p><button class="btn btn-outline" id="voiceTest">Test read-aloud</button><label class="check-label"><input type="checkbox" id="reducedMotion"> Prefer reduced motion</label></article>
   </div>
 </section>
+</div>
 </main>
-<footer>Sakhi gives information and tracking, not diagnosis. See a doctor for medical decisions. Your logs stay in this browser.</footer>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="app.js"></script>
-</body>
-</html>
+<script src="insights.js"></script>
+<script type="module" src="anatomy-3d.js"></script>
+</body></html>

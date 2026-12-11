@@ -1,0 +1,40 @@
+{
+  "name": "Uterus",
+  "defaultView": "Anterior",
+  "hiddenIds": [
+    "broad-ligament",
+    "bladder"
+  ],
+  "views": [
+    {
+      "name": "Anterior",
+      "direction": [
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "name": "Superior",
+      "direction": [
+        0,
+        1,
+        0.35
+      ]
+    },
+    {
+      "name": "Left lateral",
+      "direction": [
+        1,
+        0,
+        0
+      ]
+    }
+  ],
+  "attribution": {
+    "credit": "HuBMAP Human Reference Atlas 3D Reference Object Library (Kristen Browne, Heidi Schlehlein et al.), CC BY 4.0. Adapted by OrganUI.",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "source": "https://github.com/organui/uterus-3d/blob/404a6039b2d667e2b4e08ae71d4964cd9b963cf1/public/models/ATTRIBUTION.md"
+  }
+}

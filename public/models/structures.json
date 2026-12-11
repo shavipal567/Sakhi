@@ -1,0 +1,290 @@
+[
+  {
+    "id": "fundus",
+    "group": "Uterus and vagina",
+    "color": "#c46f74",
+    "description": "The rounded top of the uterus, above the points where the uterine tubes enter.",
+    "nodes": [
+      "VH_F_fundus_of_uterus"
+    ],
+    "label": "Fundus"
+  },
+  {
+    "id": "body",
+    "group": "Uterus and vagina",
+    "color": "#dc958d",
+    "description": "The main, muscular part of the uterus. A pregnancy develops inside it.",
+    "nodes": [
+      "VH_F_body_of_uterus"
+    ],
+    "label": "Body"
+  },
+  {
+    "id": "cornua",
+    "group": "Uterus and vagina",
+    "color": "#e3ab93",
+    "description": "The upper corners of the uterus, where the uterine tubes join it.",
+    "nodes": [
+      "VH_F_cornua"
+    ],
+    "label": "Cornua"
+  },
+  {
+    "id": "tubal-ostia",
+    "group": "Uterus and vagina",
+    "color": "#a85b62",
+    "description": "Where each uterine tube opens into the cavity of the uterus.",
+    "nodes": [
+      "VH_F_abdominal_ostium_of_uterine_tube"
+    ],
+    "label": "Tubal openings"
+  },
+  {
+    "id": "lower-segment",
+    "group": "Uterus and vagina",
+    "color": "#cf9a86",
+    "description": "The narrow part between the body and the cervix, also called the isthmus of the uterus.",
+    "nodes": [
+      "VH_F_lower_uterine_segment"
+    ],
+    "label": "Lower uterine segment"
+  },
+  {
+    "id": "cervix",
+    "group": "Uterus and vagina",
+    "color": "#b97f86",
+    "description": "The lower, narrow end of the uterus. Its canal links the cavity of the uterus to the vagina.",
+    "nodes": [
+      "VH_F_cervix"
+    ],
+    "label": "Cervix"
+  },
+  {
+    "id": "internal-os",
+    "group": "Uterus and vagina",
+    "color": "#8e4f58",
+    "description": "The upper opening of the cervical canal, into the cavity of the uterus.",
+    "nodes": [
+      "VH_F_internal_cervical_os"
+    ],
+    "label": "Internal os"
+  },
+  {
+    "id": "external-os",
+    "group": "Uterus and vagina",
+    "color": "#7c4450",
+    "description": "The lower opening of the cervical canal, into the vagina.",
+    "nodes": [
+      "VH_F_external_cervical_os"
+    ],
+    "label": "External os"
+  },
+  {
+    "id": "vagina",
+    "group": "Uterus and vagina",
+    "color": "#d6a7a2",
+    "description": "A muscular canal that runs from the cervix down to the outside of the body.",
+    "nodes": [
+      "VH_F_vagina"
+    ],
+    "label": "Vagina"
+  },
+  {
+    "id": "cervicovaginal-junction",
+    "group": "Uterus and vagina",
+    "color": "#a87a80",
+    "description": "Where the cervix meets the upper end of the vagina.",
+    "nodes": [
+      "VH_F_cervicovaginal_junction"
+    ],
+    "label": "Cervicovaginal junction"
+  },
+  {
+    "id": "isthmus",
+    "group": "Uterine tubes",
+    "color": "#d9a35f",
+    "description": "The narrow inner third of each uterine tube, next to the uterus.",
+    "nodes": [
+      "VH_F_isthmus_of_fallopian_tube_L",
+      "VH_F_isthmus_of_fallopian_tube_R"
+    ],
+    "label": "Isthmus"
+  },
+  {
+    "id": "ampulla",
+    "group": "Uterine tubes",
+    "color": "#e3b56f",
+    "description": "The wide, curving middle part of each tube and the usual place where fertilisation happens.",
+    "nodes": [
+      "VH_F_ampulla_of_uterine_tube_L",
+      "VH_F_ampulla_of_uterine_tube_R"
+    ],
+    "label": "Ampulla"
+  },
+  {
+    "id": "infundibulum",
+    "group": "Uterine tubes",
+    "color": "#cf9550",
+    "description": "The funnel-shaped outer end of each tube, which opens beside the ovary.",
+    "nodes": [
+      "VH_F_uterine_tube_infundibulum_L",
+      "VH_F_uterine_tube_infundibulum_R"
+    ],
+    "label": "Infundibulum"
+  },
+  {
+    "id": "fimbriae",
+    "group": "Uterine tubes",
+    "color": "#b98345",
+    "description": "Finger-like fringes around the open end of each tube that sweep a released egg inside.",
+    "nodes": [
+      "VH_F_fibria_of_uterine_tube_L",
+      "VH_F_fibria_of_uterine_tube_R"
+    ],
+    "label": "Fimbriae"
+  },
+  {
+    "id": "left-ovary",
+    "group": "Ovaries",
+    "color": "#9a7fb8",
+    "description": "An almond-shaped gland that holds the egg follicles and makes oestrogen and progesterone.",
+    "nodes": [
+      "VH_F_left_ovary"
+    ],
+    "label": "Left ovary"
+  },
+  {
+    "id": "right-ovary",
+    "group": "Ovaries",
+    "color": "#8a70aa",
+    "description": "An almond-shaped gland that holds the egg follicles and makes oestrogen and progesterone.",
+    "nodes": [
+      "VH_F_right_ovary"
+    ],
+    "label": "Right ovary"
+  },
+  {
+    "id": "broad-ligament",
+    "group": "Ligaments",
+    "color": "#d9b4a3",
+    "description": "A wide fold of peritoneum that drapes over the uterus, tubes and ovaries and joins them to the side walls of the pelvis.",
+    "nodes": [
+      "VH_F_broad_ligament"
+    ],
+    "label": "Broad ligament"
+  },
+  {
+    "id": "mesosalpinx",
+    "group": "Ligaments",
+    "color": "#e9c9a8",
+    "description": "The upper part of the broad ligament that holds each uterine tube.",
+    "nodes": [
+      "VH_F_mesosalpinx_L",
+      "VH_F_mesosalpinx_R"
+    ],
+    "label": "Mesosalpinx"
+  },
+  {
+    "id": "mesovarium",
+    "group": "Ligaments",
+    "color": "#c9b3d6",
+    "description": "The short fold of the broad ligament that attaches each ovary.",
+    "nodes": [
+      "VH_F_mesovarium_L",
+      "VH_F_mesovarium_R"
+    ],
+    "label": "Mesovarium"
+  },
+  {
+    "id": "ovarian-ligaments",
+    "group": "Ligaments",
+    "color": "#b49ac8",
+    "description": "Cords that tie each ovary to the side of the uterus, just below the tube.",
+    "nodes": [
+      "VH_F_ovarian_ligament_L",
+      "VH_F_ovarian_ligament_R"
+    ],
+    "label": "Ovarian ligaments"
+  },
+  {
+    "id": "suspensory-ligaments",
+    "group": "Ligaments",
+    "color": "#a68fbf",
+    "description": "Folds that run from each ovary up to the pelvic wall and carry the ovarian vessels.",
+    "nodes": [
+      "VH_F_suspensory_ligament_of_ovary_L",
+      "VH_F_suspensory_ligament_of_ovary_R"
+    ],
+    "label": "Suspensory ligaments of the ovary"
+  },
+  {
+    "id": "round-ligaments",
+    "group": "Ligaments",
+    "color": "#d9a7a0",
+    "description": "Cords that run from the top corners of the uterus forward and down through the groin.",
+    "nodes": [
+      "VH_F_left_round_ligament_of_uterus",
+      "VH_F_right_round_ligament_of_uterus"
+    ],
+    "label": "Round ligaments"
+  },
+  {
+    "id": "cardinal-ligaments",
+    "group": "Ligaments",
+    "color": "#cfa58a",
+    "description": "Bands at the base of the broad ligament that anchor the cervix to the side walls of the pelvis.",
+    "nodes": [
+      "VH_F_left_cardinal_ligament_of_uterus",
+      "VH_F_right_cardinal_ligament_of_uterus"
+    ],
+    "label": "Cardinal ligaments"
+  },
+  {
+    "id": "uterosacral-ligaments",
+    "group": "Ligaments",
+    "color": "#bf9a83",
+    "description": "Bands that run back from the cervix to the sacrum.",
+    "nodes": [
+      "VH_F_left_uterosacral_ligament",
+      "VH_F_right_uterosacral_ligament"
+    ],
+    "label": "Uterosacral ligaments"
+  },
+  {
+    "id": "uterine-arteries",
+    "group": "Blood vessels",
+    "color": "#b8564c",
+    "description": "Branches of the internal iliac arteries that reach the sides of the uterus near the cervix.",
+    "nodes": [
+      "VH_F_left_uterine_artery",
+      "VH_F_right_uterine_artery"
+    ],
+    "label": "Uterine arteries"
+  },
+  {
+    "id": "uterine-veins",
+    "group": "Blood vessels",
+    "color": "#6d8db0",
+    "description": "Drain the uterus into the internal iliac veins.",
+    "nodes": [
+      "VH_F_left_uterine_vein",
+      "VH_F_right_uterine_vein"
+    ],
+    "label": "Uterine veins"
+  },
+  {
+    "id": "bladder",
+    "group": "Neighbouring structures",
+    "color": "#d6c27a",
+    "description": "Sits in front of and below the uterus, which tips forward over it.",
+    "nodes": [
+      "VH_F_fundus_of_urinary_bladder_dome",
+      "VH_F_fundus_of_urinary_bladder_base",
+      "VH_F_trigone_of_urinary_bladder",
+      "VH_F_urinary_bladder_neck_smooth_muscle",
+      "VH_F_ureteral_orifice_L",
+      "VH_F_ureteral_orifice_R"
+    ],
+    "label": "Urinary bladder"
+  }
+]

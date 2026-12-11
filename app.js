@@ -1,139 +1,171 @@
-const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-const KEY='sakhi_logs',logs=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch{return[]}};
-const SL=[['mood','Mood'],['energy','Energy'],['stress','Stress'],['sleep','Sleep hrs'],['pain','Pain'],['water','Water cups']];
-const SYM=['Cramps','Bloating','Headache','Fatigue','Acne','Back pain','Nausea','Anxiety','Low mood','Cravings'];
-const md=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/^#{1,3} (.*)$/gm,'<h3>$1</h3>').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/^[-*] (.*)$/gm,'<li>$1</li>').replace(/<\/li>\n/g,'</li>').replace(/(<li>.*?<\/li>)+/g,m=>'<ul>'+m+'</ul>').replace(/\n/g,'<br>');
-/* tabs */
-$$('nav button').forEach(b=>b.onclick=()=>{$$('nav button,.tab').forEach(x=>x.classList.remove('on'));b.classList.add('on');$('#'+b.dataset.tab).classList.add('on');draw()});
-/* tracker UI */
-$('#sliders').innerHTML=SL.map(([k,l])=>`<label>${l}<input type="range" id="${k}" min="0" max="${k=='sleep'?12:k=='water'?12:10}" value="5"><output>5</output></label>`).join('');
-$$('#sliders input').forEach(i=>i.oninput=()=>i.nextElementSibling.textContent=i.value);
-$('#chips').innerHTML=SYM.map(s=>`<span>${s}</span>`).join('');
-$$('#chips span').forEach(c=>c.onclick=()=>c.classList.toggle('on'));
-$('#saveLog').onclick=()=>{
-  const e={date:new Date().toISOString().slice(0,10),phase:$('#phase').value,note:$('#note').value,symptoms:$$('#chips .on').map(c=>c.textContent)};
-  SL.forEach(([k])=>e[k]=+$('#'+k).value);
-  const l=logs().filter(x=>x.date!==e.date);l.push(e);localStorage.setItem(KEY,JSON.stringify(l));
-  $('#heard').textContent='Saved ✓';$('#note').value='';draw();
-};
-$('#breathe').onclick=()=>$('#bubble').hidden=!$('#bubble').hidden;
-/* voice */
-const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-function listen(cb,btn){
-  if(!SR)return alert('Voice input works in Chrome or Edge.');
-  const r=new SR();r.lang='en-IN';r.onstart=()=>btn.textContent='● Listening…';r.onend=()=>btn.textContent=btn.dataset.l;
-  r.onresult=e=>cb(e.results[0][0].transcript);r.start();
-}
-$('#micLog').dataset.l='🎤 Speak your log';$('#micChat').dataset.l='🎤';
-$('#micLog').onclick=e=>listen(t=>{
-  $('#heard').textContent='Heard: "'+t+'"';const s=t.toLowerCase();
-  SL.forEach(([k])=>{const m=s.match(new RegExp(k+'[^0-9]{0,12}(\\d+)'));if(m){const i=$('#'+k);i.value=m[1];i.oninput()}});
-  $$('#chips span').forEach(c=>{if(s.includes(c.textContent.toLowerCase()))c.classList.add('on')});
-},e.target);
-const say=t=>{if('speechSynthesis' in window){speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(t.replace(/[*#_]/g,'')))}};
-/* dashboard */
-let charts={};
-function mk(id,cfg){charts[id]?.destroy();charts[id]=new Chart($('#'+id),cfg)}
-const P=['#e91e75','#ff7eb3','#f8a5c2','#b0124f','#fdc7da'];
-function draw(){
-  const l=logs().slice(-14);if(!window.Chart)return;
-  const h=new Date().getHours();$('#greet').textContent=(h<12?'Good morning':h<18?'Good afternoon':'Good evening');
-  if(l.length){
-    const t=l[l.length-1],sc=Math.round((t.mood+t.energy+(10-t.stress)+(10-t.pain)+Math.min(t.sleep/8*10,10))/5*10);
-    $('#score').textContent=sc;
-    const avg=k=>l.reduce((a,x)=>a+x[k],0)/l.length;
-    $('#insight').textContent=`Your 14-day average sleep is ${avg('sleep').toFixed(1)} hrs and stress is ${avg('stress').toFixed(1)}/10. `+(avg('stress')>6?'Stress is running high: try the breathing exercise.':'You are doing steadily. Keep it up!');
-  }
-  const lab=l.map(x=>x.date.slice(5));
-  mk('c1',{type:'line',data:{labels:lab,datasets:['mood','energy','stress'].map((k,i)=>({label:k,data:l.map(x=>x[k]),borderColor:P[i],backgroundColor:P[i],tension:.4}))}});
-  const cnt={};l.forEach(x=>x.symptoms.forEach(s=>cnt[s]=(cnt[s]||0)+1));
-  mk('c2',{type:'bar',data:{labels:Object.keys(cnt),datasets:[{label:'days',data:Object.values(cnt),backgroundColor:P[0],borderRadius:8}]}});
-  const ph={};logs().forEach(x=>{(ph[x.phase]??=[]).push(x.mood)});
-  mk('c3',{type:'bar',data:{labels:Object.keys(ph),datasets:[{label:'avg mood',data:Object.values(ph).map(a=>a.reduce((s,v)=>s+v,0)/a.length),backgroundColor:P[1],borderRadius:8}]},options:{scales:{y:{max:10}}}});
-  mk('c4',{type:'line',data:{labels:lab,datasets:[{label:'sleep hrs',data:l.map(x=>x.sleep),borderColor:P[0],fill:true,backgroundColor:'#e91e7530',tension:.4},{label:'water cups',data:l.map(x=>x.water),borderColor:P[2],tension:.4}]}});
-  mk('c5',{type:'doughnut',data:{labels:['Period (1-5)','Follicular (6-13)','Ovulation (14-16)','Luteal (17-28)'],datasets:[{data:[5,8,3,12],backgroundColor:P}]}});
-}
-const TOPICS={'Periods':'A cycle averages 21–35 days. Cramps are common, but pain that stops daily life is worth a doctor visit.','PCOS':'Irregular periods, acne and excess hair growth can be signs. A doctor confirms it with history, blood tests and ultrasound. Lifestyle changes help many people.','Anaemia':'Tiredness, dizziness and pale skin can signal low iron. A simple blood test (haemoglobin) checks it.','Thyroid':'Weight change, hair fall and irregular periods can be linked to thyroid. TSH blood test checks it.','Mental health':'Feeling low or anxious for 2+ weeks is not weakness. Talking to someone early helps. Tele-MANAS: 14416.'};
-$('#topics').innerHTML='<h3>Quick guides</h3>'+Object.entries(TOPICS).map(([k,v])=>`<details><summary>${k}</summary><p>${v}</p></details>`).join('');
-/* report: runs fully in the browser (pdf.js + Tesseract OCR) */
-const LAB=[
-['Haemoglobin','(?<!glycated |glycosylated )h(a?)emoglobin|\\bhb\\b(?!a)',12,15.5,'g/dL','Low may point to anaemia, often from low iron.'],
-['HbA1c','hba1c|a1c',4,5.6,'%','Above 5.6 can mean raised blood sugar over 3 months.'],
-['Fasting glucose','fasting (blood )?(glucose|sugar)|\\bfbs\\b',70,99,'mg/dL','High values need a doctor review for blood sugar.'],
-['TSH','\\btsh\\b|thyroid stimulating',0.4,4.0,'mIU/L','Out of range can link to thyroid issues that affect periods and weight.'],
-['Vitamin D','vitamin d|25.?oh',30,100,'ng/mL','Low is very common and usually treated with supplements your doctor advises.'],
-['Vitamin B12','b12|cobalamin',200,900,'pg/mL','Low can cause tiredness and tingling.'],
-['Ferritin','ferritin',15,150,'ng/mL','Low means low iron stores, even if haemoglobin looks normal.'],
-['Total cholesterol','total cholesterol|cholesterol, total',0,199,'mg/dL','High raises heart risk over time.'],
-['LDL','\\bldl\\b',0,99,'mg/dL','High is the "bad" cholesterol.'],
-['HDL','\\bhdl\\b',50,200,'mg/dL','Low is less protective for the heart.'],
-['Triglycerides','triglycerides',0,149,'mg/dL','High is linked to diet, PCOS and blood sugar.'],
-['Creatinine','creatinine',0.5,1.1,'mg/dL','Out of range may need a kidney check.']];
-const esc=t=>t.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
-let rep='';
-async function extract(f){
-  if(f.type==='application/pdf'){
-    pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-    const pdf=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise;let t='';
-    for(let i=1;i<=pdf.numPages;i++){const p=await(await pdf.getPage(i)).getTextContent();t+=p.items.map(x=>x.str).join(' ')+'\n'}
-    if(t.trim().length>20)return t;
-    throw new Error('This PDF looks scanned. Upload a clear photo (JPG/PNG) of the report instead.');
-  }
-  return (await Tesseract.recognize(f,'eng')).data.text;
-}
-$('#analyze').onclick=async()=>{
-  const f=$('#file').files[0];if(!f)return $('#out').textContent='Choose a PDF or image first.';
-  $('#out').textContent='Reading your report… (images can take up to a minute)';
+(() => {
+"use strict";
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const STORE = "sakhi2_v1";
+const dailyQuotes = ["Your body deserves curiosity, not criticism.", "Rest is productive when your body asks for it.", "Knowing your body is a form of self-respect.", "You do not have to earn the right to take care of yourself.", "Small check-ins can lead to meaningful understanding.", "Your health journey does not need to look like anyone else’s.", "Listen to your body with patience, not pressure.", "Progress can be quiet, gentle, and still real.", "You are allowed to slow down without giving up.", "Understanding your cycle is knowledge, not something to hide.", "Every question about your body is a valid question.", "Your wellbeing matters on ordinary days, too.", "Care is not a reward. It is a need.", "Your body is not a problem to solve; it is yours to understand.", "Take up space. Ask questions. Seek the care you deserve.", "Being informed helps you make choices with confidence.", "One difficult day does not define your whole journey.", "Your feelings deserve the same attention as your physical health.", "Hydration, rest, movement, and kindness all count.", "You can be strong and still need support.", "Your worth is never measured by productivity.", "Make room for the version of you that is still learning.", "Health is personal; comparison rarely tells the full story.", "Notice patterns without judging yourself for them.", "Your pace is a perfectly valid pace.", "Being gentle with yourself is not being weak.", "Confidence grows when knowledge replaces shame.", "Your questions deserve clear answers and compassionate care.", "Taking a break is also taking action.", "Celebrate the care you give yourself in small ways.", "Your body communicates; learning its language takes time.", "You deserve healthcare that listens and respects you.", "Never feel embarrassed to ask about your health.", "Some days, showing up for yourself is enough.", "Your story is still unfolding. Give yourself room to grow.", "Choose care over comparison, and curiosity over shame.", "Your health is part of your life, not the whole of your identity.", "Be patient with your body through every season.", "Knowledge can turn uncertainty into informed action.", "Today is another chance to treat yourself with kindness."];
+let quoteIndex = Math.floor(Math.random()*dailyQuotes.length);
+const blank = {logs:[],mental:[],periods:[],reports:[],settings:{name:"",language:"en-IN",apiUrl:"/api/assistant"}};
+let state = load(), charts = {}, currentMonth = new Date(), selectedDate = new Date().toISOString().slice(0,10), reportText="", reportName="", selectedRatings={}, selectedSymptoms=new Set(), selectedMentalTags=new Set(), selectedSystem="reproductive", selectedOrgan="", breathTimer=null, recognition=null;
+function load(){
   try{
-    const text=await extract(f),rows=[],bad=[];
-    LAB.forEach(([n,p,lo,hi,u,why])=>{
-      const m=text.match(new RegExp('(?:'+p+')[^0-9\\n]{0,30}([0-9]+\\.?[0-9]*)','i'));if(!m)return;
-      const v=parseFloat(m[m.length-1]),st=v<lo?'Low':v>hi?'High':'Normal';
-      rows.push(`<tr><td>${n}</td><td>${v} ${u}</td><td>${lo}–${hi}</td><td class="${st}">${st}</td></tr>`);
-      if(st!=='Normal')bad.push(`<li><b>${n} is ${st.toLowerCase()}.</b> ${why}</li>`);
-    });
-    if(!rows.length){$('#out').innerHTML='<p>I could not find common test values. Try a clearer, straight photo.</p>';}
-    else $('#out').innerHTML=`<h3>Summary</h3><p>Found ${rows.length} values: ${rows.length-bad.length} normal, ${bad.length} to discuss with your doctor.</p>
-    <table><tr><th>Test</th><th>Your value</th><th>Typical range</th><th>Status</th></tr>${rows.join('')}</table>
-    ${bad.length?'<h3>What stands out</h3><ul>'+bad.join('')+'</ul>':''}
-    <h3>Questions to ask your doctor</h3><ul><li>Which of these results matter most for me?</li><li>Do I need a repeat test or more tests?</li><li>Could my symptoms be linked to these values?</li><li>What diet or lifestyle changes should I make?</li></ul>
-    <p class="muted">Ranges are general adult female guides. Labs differ, so follow the range printed on your report.</p>`;
-    rep=$('#out').innerText;$('#print').hidden=$('#readOut').hidden=false;
-  }catch(e){$('#out').textContent=e.message}
+    const stored=JSON.parse(localStorage.getItem(STORE)||"{}");
+    const merged={...blank,...stored,settings:{...blank.settings,...(stored.settings||{})}};
+    if(merged.settings.apiUrl==="http://localhost:3000/api/assistant") merged.settings.apiUrl="/api/assistant";
+    return merged;
+  }catch{return structuredClone(blank)}
+}
+function save(){localStorage.setItem(STORE,JSON.stringify(state))}
+function toast(s){const t=$("#toast");t.textContent=s;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2600)}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function dateLabel(d){return new Date(d+"T12:00:00").toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"})}
+function nav(view){$$(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.view===view));$$(".view").forEach(v=>v.classList.toggle("active",v.id==="view-"+view));$("#pageTitle").textContent=({dashboard:"Your overview",physical:"Physical health",mental:"Mental wellness",cycle:"Cycle calendar",anatomy:"Anatomy explorer",reports:"Medical report studio",analytics:"Your health analytics",assistant:"Ask Sakhi",library:"Women's health library",settings:"Settings & privacy"})[view]||"Sakhi";$("#sidebar").classList.remove("open");renderAll();window.scrollTo({top:0,behavior:"smooth"})}
+$("#navigation").addEventListener("click",e=>{const b=e.target.closest("[data-view]");if(b)nav(b.dataset.view)});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b)nav(b.dataset.go)});
+$("#menuToggle").onclick=()=>{const open=$("#sidebar").classList.toggle("open");$("#menuToggle").setAttribute("aria-expanded",String(open));};
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("#sidebar").classList.contains("open")){$("#sidebar").classList.remove("open");$("#menuToggle").setAttribute("aria-expanded","false");}});
+$("#todayLabel").textContent=new Date().toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long"}).toUpperCase();
+$("#snapshotDate").textContent=new Date().toLocaleDateString(undefined,{day:"numeric",month:"long"});
+$("#greeting").textContent=`${state.settings.name?`Hello, ${state.settings.name}`:"Hello, welcome back."}`;
+function showDailyQuote(){const q=$("#dailyQuote"),n=$("#quoteCount");if(!q)return;q.style.opacity="0";setTimeout(()=>{q.textContent=dailyQuotes[quoteIndex];if(n)n.textContent=String(quoteIndex+1).padStart(2,"0")+" / 40";q.style.opacity="1";},220);quoteIndex=(quoteIndex+1)%dailyQuotes.length}
+showDailyQuote();setInterval(showDailyQuote,9000);
+const ratingDefs=[
+ {key:"pain",label:"Pain / discomfort",max:10,unit:"/10",opts:["None","Mild","Moderate","Severe"]},
+ {key:"energy",label:"Energy",max:10,unit:"/10",opts:["Very low","Low","Okay","Good","High"]},
+ {key:"fatigue",label:"Fatigue",max:10,unit:"/10",opts:["None","Mild","Moderate","High"]},
+ {key:"bloating",label:"Bloating",max:10,unit:"/10",opts:["None","Mild","Moderate","High"]},
+ {key:"headache",label:"Headache",max:10,unit:"/10",opts:["None","Mild","Moderate","Severe"]},
+ {key:"bleedingPain",label:"Period cramps",max:10,unit:"/10",opts:["None","Mild","Moderate","Severe"]}
+];
+const mentalDefs=[
+ {key:"mood",label:"Overall mood",opts:["Very low","Low","Neutral","Good","Very good"]},
+ {key:"stress",label:"Stress level",opts:["Very calm","Low","Moderate","High","Overwhelming"]},
+ {key:"anxiety",label:"Anxiety / worry",opts:["None","Mild","Moderate","High","Very high"]},
+ {key:"motivation",label:"Motivation",opts:["Very low","Low","Neutral","Good","High"]}
+];
+function ratingCard(d,container){const n=d.max||4;return `<div class="rating-control"><label>${d.label}</label><div class="rating-options">${d.opts.map((o,i)=>`<button type="button" data-rating="${d.key}" data-value="${i+1}" title="${o}">${o}</button>`).join("")}</div><div class="rating-manual"><span>Or enter ${d.max?`0–${d.max}`:"1–5"}:</span><input type="number" min="0" max="${d.max||5}" step="1" data-manual="${d.key}" placeholder="—"><span>${d.unit||"/5"}</span></div></div>`}
+$("#physicalRatings").innerHTML=ratingDefs.map(d=>ratingCard(d)).join("");
+$("#mentalRatings").innerHTML=mentalDefs.map(d=>ratingCard(d)).join("");
+document.addEventListener("click",e=>{const b=e.target.closest("[data-rating]");if(!b)return;const k=b.dataset.rating;selectedRatings[k]=+b.dataset.value;$$(`[data-rating="${k}"]`).forEach(x=>x.classList.toggle("selected",x===b));const inp=$(`[data-manual="${k}"]`);if(inp)inp.value="";});
+document.addEventListener("input",e=>{if(e.target.matches("[data-manual]")){const k=e.target.dataset.manual;selectedRatings[k]=e.target.value===""?null:+e.target.value;$$(`[data-rating="${k}"]`).forEach(x=>x.classList.remove("selected"));}});
+function chips(el,items,set){$(el).innerHTML=items.map(x=>`<button type="button" class="chip ${set.has(x)?"selected":""}" data-chip="${esc(x)}">${esc(x)}</button>`).join("");$(el).onclick=e=>{const b=e.target.closest("[data-chip]");if(!b)return;const v=b.dataset.chip;set.has(v)?set.delete(v):set.add(v);b.classList.toggle("selected")}}
+const physicalSym=["Cramps","Bloating","Headache","Back pain","Breast tenderness","Acne","Nausea","Fatigue","Dizziness","Constipation","Diarrhoea","Pelvic discomfort","Hot flushes","Unusual discharge","Sleep changes"];
+const mentalTags=["Feeling anxious","Feeling low","Irritable","Overwhelmed","Lonely","Calm","Hopeful","Motivated","Difficulty concentrating","Work / study pressure","Relationship stress"];
+chips("#physicalSymptoms",physicalSym,selectedSymptoms);chips("#mentalTags",mentalTags,selectedMentalTags);
+$("#addPhysicalSymptom").onclick=()=>{const v=$("#customPhysicalSymptom").value.trim();if(!v)return;selectedSymptoms.add(v);const all=[...new Set([...physicalSym,...selectedSymptoms])];chips("#physicalSymptoms",all,selectedSymptoms);$("#customPhysicalSymptom").value=""};
+$("#physicalForm").onsubmit=e=>{e.preventDefault();const fd=new FormData(e.target),ratings={...selectedRatings};ratingDefs.forEach(d=>{const i=$(`[data-manual="${d.key}"]`);if(i&&i.value!=="")ratings[d.key]=+i.value});const record={date:new Date().toISOString().slice(0,10),ratings,symptoms:[...selectedSymptoms],sleep:num(fd.get("sleep")),water:num(fd.get("water")),activity:fd.get("activity"),appetite:fd.get("appetite"),flow:fd.get("flow"),discharge:fd.get("discharge"),notes:fd.get("notes")};state.logs=state.logs.filter(x=>x.date!==record.date);state.logs.push(record);state.logs.sort((a,b)=>a.date.localeCompare(b.date));save();$("#physicalSaved").textContent="Saved on this device ✓";e.target.reset();selectedRatings={};selectedSymptoms.clear();chips("#physicalSymptoms",physicalSym,selectedSymptoms);$$("[data-rating]").forEach(x=>x.classList.remove("selected"));renderAll();toast("Physical check-in saved")};
+function num(v){return v===""||v==null?null:Number(v)}
+$("#mentalForm").onsubmit=e=>{e.preventDefault();const fd=new FormData(e.target),ratings={...selectedRatings};mentalDefs.forEach(d=>{const i=$(`[data-manual="${d.key}"]`);if(i&&i.value!=="")ratings[d.key]=+i.value});const r={date:new Date().toISOString().slice(0,10),ratings,tags:[...selectedMentalTags],journal:fd.get("journal"),support:fd.get("support")};state.mental=state.mental.filter(x=>x.date!==r.date);state.mental.push(r);state.mental.sort((a,b)=>a.date.localeCompare(b.date));save();e.target.reset();selectedRatings={};selectedMentalTags.clear();chips("#mentalTags",mentalTags,selectedMentalTags);$$("[data-rating]").forEach(x=>x.classList.remove("selected"));$("#mentalSaved").textContent="Saved privately in this browser ✓";renderAll();toast("Mental check-in saved")};
+function drawChart(id,type,labels,datasets,opts={}){const el=$("#"+id);if(!el||!window.Chart)return;if(charts[id])charts[id].destroy();charts[id]=new Chart(el,{type,data:{labels,datasets:datasets.map((d,i)=>({borderColor:["#9b5475","#d88cac","#7e9f8d","#d6a17b"][i%4],backgroundColor:type==="bar"?["#dca8bf","#c9d9cf","#e8c8d6"][i%3]:"#dca8bf22",borderWidth:2,tension:.35,fill:type==="line"&&i===0,borderRadius:6,...d}))},options:{responsive:true,maintainAspectRatio:true,plugins:{legend:{labels:{boxWidth:9,font:{size:10},usePointStyle:true}}},scales:type==="doughnut"?{}:{x:{grid:{display:false},ticks:{font:{size:9}}},y:{beginAtZero:true,grid:{color:"#f2eaee"},ticks:{font:{size:9}}}},...opts}})}
+function renderDashboard(){const logs=state.logs.slice(-14),last=state.logs.at(-1);const show=(id,val,cap,bar,max=10)=>{const n=$("#"+id);if(n)n.textContent=val??"—";if(cap)$(cap).textContent=val==null?"Add today's check-in":"Latest saved entry";if(bar)$(bar).style.width=val==null?"0%":`${Math.min(100,Math.max(0,val/max*100))}%`};show("dashMood",last?.ratings?.mood??"—","#moodCaption","#moodBar",5);show("dashEnergy",last?.ratings?.energy??"—","#energyCaption","#energyBar",10);show("dashSleep",last?.sleep!=null?`${last.sleep}h`:"—",null,"#sleepBar",10);const p=state.periods.slice().sort((a,b)=>a.start.localeCompare(b.start)).at(-1);let day="—";if(p){day=`Day ${Math.floor((Date.now()-new Date(p.start+"T12:00:00"))/86400000)+1}`;$("#cycleCaption").textContent="Since last logged period"}$("#dashCycle").textContent=day;const avg=logs.map(x=>x.ratings?.mood).filter(x=>x!=null);$("#moodCaption").textContent=avg.length?`${avg.length} recent mood rating(s)`:"Add today's check-in";drawChart("overviewChart","line",logs.map(x=>x.date.slice(5)),[{label:"Mood (1–5)",data:logs.map(x=>x.ratings?.mood??null)},{label:"Energy (1–10)",data:logs.map(x=>x.ratings?.energy??null)},{label:"Stress (1–5)",data:state.mental.slice(-14).map(x=>x.ratings?.stress??null)}]);const counts={};logs.forEach(x=>x.symptoms.forEach(s=>counts[s]=(counts[s]||0)+1));drawChart("symptomChart","bar",Object.keys(counts),[{label:"Logged days",data:Object.values(counts)}],{indexAxis:"y",plugins:{legend:{display:false}}})}
+function renderPhysicalHistory(){$("#physicalHistory").innerHTML=state.logs.slice().reverse().slice(0,8).map(x=>`<div class="history-item"><span><b>${dateLabel(x.date)}</b><br>${esc(x.symptoms.join(", ")||"No symptoms selected")}</span><span>${x.sleep??"—"}h sleep · ${x.water??"—"} glasses</span></div>`).join("")||'<p class="muted">No physical logs yet. Your saved entries will appear here.</p>'}
+function renderMental(){const m=state.mental.slice(-14);drawChart("mentalChart","line",m.map(x=>x.date.slice(5)),[{label:"Mood (1–5)",data:m.map(x=>x.ratings?.mood??null)},{label:"Stress (1–5)",data:m.map(x=>x.ratings?.stress??null)}])}
+$("#breathStart").onclick=()=>{if(breathTimer){clearInterval(breathTimer);breathTimer=null;$("#breathCircle").classList.remove("breathing");$("#breathText").textContent="Ready?";$("#breathStart").textContent="Start breathing";$("#breathHint").textContent="A gentle 1-minute reset";return}let n=0;const steps=["Breathe in gently","Breathe out slowly"];$("#breathStart").textContent="Stop";$("#breathCircle").classList.add("breathing");breathTimer=setInterval(()=>{n++;$("#breathText").textContent=steps[n%2];$("#breathHint").textContent=`${Math.max(0,60-n*4)} seconds · go at your own pace`;if(n>=15){clearInterval(breathTimer);breathTimer=null;$("#breathCircle").classList.remove("breathing");$("#breathText").textContent="Well done";$("#breathStart").textContent="Start again";$("#breathHint").textContent="Take a moment before returning."}},4000)};
+$("#periodForm").onsubmit=e=>{e.preventDefault();const f=new FormData(e.target),p={start:f.get("start"),end:f.get("end"),flow:f.get("flow")};if(p.end&&p.end<p.start)return toast("End date must be after start date");state.periods=state.periods.filter(x=>x.start!==p.start);state.periods.push(p);state.periods.sort((a,b)=>a.start.localeCompare(b.start));save();e.target.reset();renderCalendar();toast("Period dates saved")};
+function renderCalendar(){const y=currentMonth.getFullYear(),m=currentMonth.getMonth();$("#calendarMonth").textContent=currentMonth.toLocaleDateString(undefined,{month:"long",year:"numeric"});const first=(new Date(y,m,1).getDay()+6)%7,total=new Date(y,m+1,0).getDate();let html="";for(let i=0;i<first;i++)html+='<span></span>';for(let d=1;d<=total;d++){const ds=`${y}-${String(m+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`,isPeriod=state.periods.some(p=>ds>=p.start&&(!p.end||ds<=p.end)),today=ds===new Date().toISOString().slice(0,10);html+=`<button class="day ${isPeriod?"period":""} ${selectedDate===ds?"selected":""} ${today?"today":""}" data-date="${ds}">${d}</button>`}$("#calendarDays").innerHTML=html;$("#calendarDays").onclick=e=>{const b=e.target.closest("[data-date]");if(!b)return;selectedDate=b.dataset.date;renderCalendar()};const starts=state.periods.map(p=>new Date(p.start+"T12:00:00"));const diffs=starts.slice(1).map((d,i)=>Math.round((d-starts[i])/86400000));$("#avgCycle").textContent=diffs.length?`${Math.round(diffs.reduce((a,b)=>a+b,0)/diffs.length)} days`:"Not enough data";$("#lastPeriod").textContent=state.periods.length?dateLabel(state.periods.at(-1).start):"Not recorded";$("#periodHistory").innerHTML=state.periods.slice().reverse().map(p=>`<div class="history-item"><b>${dateLabel(p.start)}</b><span>${p.end?`Until ${dateLabel(p.end)}`:"End date not added"} · ${esc(p.flow)}</span></div>`).join("")||'<p class="muted">No periods recorded yet.</p>'}
+$("#prevMonth").onclick=()=>{currentMonth.setMonth(currentMonth.getMonth()-1);renderCalendar()};$("#nextMonth").onclick=()=>{currentMonth.setMonth(currentMonth.getMonth()+1);renderCalendar()};
+const anatomy={
+reproductive:{title:"Female reproductive system",organs:[
+["Ovaries","The ovaries are paired organs that contain follicles and release eggs during ovulation. They also produce hormones, including oestrogen and progesterone.","Related topics: ovarian cysts, ovulation, ovarian function."],
+["Fallopian tubes","These tubes connect the region near each ovary to the uterus. Fertilisation commonly occurs in a fallopian tube.","Related topics: ectopic pregnancy, tubal health."],
+["Uterus","The uterus is a muscular organ. Its lining changes during the menstrual cycle and can support pregnancy.","Related topics: fibroids, adenomyosis, endometriosis."],
+["Endometrium","The endometrium is the inner lining of the uterus. It thickens and sheds in response to hormonal changes.","Related topics: menstruation, endometrial conditions."],
+["Cervix","The cervix is the lower, narrow part of the uterus that opens into the vagina.","Related topics: cervical screening, HPV, cervical health."],
+["Vagina","The vagina is an elastic muscular canal connecting the cervix to the outside of the body.","Related topics: vaginal health, infections, pelvic examination."]]},
+external:{title:"Vulva & external anatomy",organs:[
+["Mons pubis","A soft, fatty area over the pubic bone. Pubic hair commonly grows here after puberty.","Normal appearance and hair growth vary widely."],
+["Clitoral glans","The visible tip of the clitoris is highly sensitive tissue. Much of the clitoris is internal.","The clitoris is part of the vulvar anatomy."],
+["Labia majora","The outer folds of skin around the vulvar structures. Their size, shape and colour naturally vary.","Asymmetry is common."],
+["Labia minora","The inner folds of tissue that border the vestibule. They may extend beyond the outer labia.","There is a wide range of normal variation."],
+["Urethral opening","The opening through which urine leaves the bladder. It is separate from the vaginal opening.","Urinary symptoms may need clinical assessment."],
+["Vaginal opening","The entrance to the vagina, located below the urethral opening.","The hymenal tissue varies and cannot reliably establish sexual history."]]},
+breast:{title:"Breast anatomy",organs:[
+["Lobules","Small glandular units that can produce milk during lactation.","Hormones influence breast tissue."],
+["Lactiferous ducts","Ducts carry milk from lobules toward the nipple.","Duct changes or discharge should be assessed when concerning."],
+["Nipple","The projecting structure through which milk ducts open.","Shape, size and sensitivity vary."],
+["Areola","The pigmented area surrounding the nipple. Small glands may be visible on it.","Colour and size vary naturally."],
+["Adipose tissue","Fatty tissue contributes to breast size and shape and surrounds glandular structures.","Breast composition differs between people."],
+["Pectoral muscle","The chest muscle beneath the breast. Breast tissue lies over the chest wall.","Not part of the breast gland itself."]]},
+pelvic:{title:"Pelvic floor & pelvic organs",organs:[
+["Pelvic floor muscles","A group of muscles and connective tissues that support pelvic organs and help with bladder, bowel and sexual function.","Related topics: pelvic floor therapy, weakness and overactivity."],
+["Bladder","A muscular organ that stores urine before it leaves through the urethra.","Urgency, pain or leakage can have multiple causes."],
+["Urethra","The tube that carries urine from the bladder to the outside.","It is separate from the vagina."],
+["Rectum","The final part of the large intestine, which stores stool before a bowel movement.","Bowel symptoms can interact with pelvic floor function."],
+["Uterus","The uterus sits within the pelvis, between the bladder and rectum.","Its position varies."],
+["Levator ani","A major group of pelvic floor muscles that help support pelvic organs.","Pelvic floor symptoms can involve muscles that are weak or overly tense."]]},
+endocrine:{title:"Endocrine system & hormones",organs:[
+["Hypothalamus","A brain region that helps regulate body temperature, appetite and hormone signalling, including reproductive hormone pathways.","It communicates with the pituitary gland."],
+["Pituitary gland","A small gland beneath the brain that releases hormones controlling several other endocrine glands.","It helps regulate reproductive and thyroid pathways."],
+["Thyroid gland","A gland in the neck that produces hormones involved in metabolism, temperature and energy regulation.","Related topics: hypothyroidism and hyperthyroidism."],
+["Adrenal glands","Small glands above the kidneys that produce hormones including cortisol and aldosterone.","They contribute to stress response and fluid balance."],
+["Ovaries","The ovaries produce oestrogen and progesterone and participate in reproductive hormone cycles.","Hormone levels change throughout life."],
+["Pancreas","The pancreas produces insulin and other hormones that help regulate blood glucose.","Related topics: diabetes and glucose regulation."]]}
 };
-$('#print').onclick=()=>print();$('#readOut').onclick=()=>say(rep);
-/* chat: built-in knowledge assistant (no server needed) */
-const KB=[
-[/hello|hi\b|hey/,'Hi! I can help with periods, PCOS, cramps, sleep, stress, iron, thyroid and more. What would you like to know?'],
-[/cramp|period pain|dysmenorr/,'Mild cramps are common. Heat, light walking, hydration and rest help. See a doctor if pain stops daily life, gets worse over time, or comes with very heavy bleeding.'],
-[/irregular|missed|late period|delay/,'Cycles vary, and stress, weight changes, PCOS and thyroid can all shift them. If you miss 3 periods in a row or cycles are often shorter than 21 or longer than 35 days, see a gynaecologist. If pregnancy is possible, take a test.'],
-[/heavy|bleeding|clot/,'Soaking a pad or tampon every hour, large clots, or bleeding over 7 days needs a doctor visit. It can cause anaemia.'],
-[/pcos|pcod|cyst/,'PCOS often shows as irregular periods, acne and excess hair growth. A doctor confirms it with history, blood tests and ultrasound. Regular exercise, balanced meals and good sleep help many people.'],
-[/anaemi|anemi|iron|haemoglobin|hemoglobin/,'Tiredness, dizziness and pale skin can signal low iron. Iron-rich foods (lentils, spinach, jaggery, meat) with vitamin C help. Get a haemoglobin and ferritin test before taking supplements.'],
-[/thyroid|tsh/,'Thyroid problems can cause weight change, hair fall, tiredness and irregular periods. A TSH blood test checks it.'],
-[/sleep|insomnia/,'Aim for 7–9 hours. Keep fixed sleep and wake times, avoid screens and caffeine late in the day, and keep the room dark and cool.'],
-[/stress|anxi|panic|worr/,'Try slow breathing (the exercise on the Track tab), a short walk, and talking to someone you trust. If worry lasts 2+ weeks, talk to a counsellor. Tele-MANAS is free: 14416.'],
-[/sad|depress|low mood|hopeless|cry/,'I am sorry you feel this way. Low mood is common and treatable. Please talk to someone you trust or call Tele-MANAS at 14416. If you ever feel unsafe, call 112.'],
-[/pregnan|ovulat|fertil/,'Ovulation usually happens about 14 days before your next period. Folic acid before and during early pregnancy is recommended. Talk to a gynaecologist for personal guidance.'],
-[/menopaus|hot flash/,'Menopause usually happens between 45 and 55. Hot flashes, sleep problems and mood changes are common. Doctors can suggest treatments that help.'],
-[/water|hydrat/,'About 8–10 cups a day is a good target. More if it is hot or you exercise.'],
-[/emergency|suicid|self.?harm|abuse/,'Please reach out now: call 112 for emergencies, 181 for the women helpline, or 14416 for mental health support. You deserve help and support.']];
-function reply(q){
-  const s=q.toLowerCase();
-  if(/how am i|my (week|trend|log)|summary/.test(s)){
-    const l=logs().slice(-7);if(!l.length)return 'You have no logs yet. Add one on the Track tab and I can summarise your week.';
-    const a=k=>(l.reduce((x,y)=>x+y[k],0)/l.length).toFixed(1);
-    return `Over your last ${l.length} logs: mood ${a('mood')}/10, energy ${a('energy')}/10, stress ${a('stress')}/10, sleep ${a('sleep')} hrs, water ${a('water')} cups.`;
-  }
-  const h=KB.find(([r])=>r.test(s));
-  return h?h[1]:'I may not know that one yet. Try asking about periods, cramps, PCOS, anaemia, thyroid, sleep, stress, pregnancy or menopause, or say "how am I doing". For personal medical concerns, please see a doctor.';
+function renderAnatomy(){
+  if(!$("#organList")) return;
+  const d=anatomy[selectedSystem];
+  $("#anatomyTitle").textContent=d.title;
+  $("#organList").innerHTML=d.organs.map(o=>`<button type="button" data-organ-list="${esc(o[0])}" class="${selectedOrgan===o[0]?"active":""}"><span>${esc(o[0])}</span><span aria-hidden="true">→</span></button>`).join("");
+  const choose=name=>{
+    selectedOrgan=name;
+    const o=d.organs.find(x=>x[0]===name);
+    if(!o)return;
+    $("#organName").textContent=o[0];
+    $("#organDescription").textContent=o[1];
+    $("#organDetails").innerHTML=`<div class="tag">${esc(d.title)}</div><p class="small-copy">${esc(o[2])}</p>`;
+    $$("[data-organ-list]").forEach(b=>b.classList.toggle("active",b.dataset.organList===name));
+  };
+  $("#organList").onclick=e=>{const b=e.target.closest("[data-organ-list]");if(b)choose(b.dataset.organList)};
+  if(!d.organs.some(x=>x[0]===selectedOrgan))selectedOrgan=d.organs[0][0];
+  choose(selectedOrgan);
 }
-function send(){
-  const q=$('#q').value.trim();if(!q)return;$('#q').value='';
-  const m=document.createElement('div');m.className='me';m.textContent=q;$('#msgs').append(m);
-  const a=reply(q),b=document.createElement('div');b.className='bot';b.textContent=a;$('#msgs').append(b);
-  if($('#speakOn').checked)say(a);$('#msgs').scrollTop=1e6;
-}
-$('#send').onclick=send;$('#q').onkeydown=e=>e.key==='Enter'&&send();
-$('#micChat').onclick=e=>listen(t=>{$('#q').value=t;send()},e.target);
-if(document.readyState!=='loading')draw();addEventListener('load',draw);
+if($("#anatomyTabs")) $("#anatomyTabs").onclick=e=>{const b=e.target.closest("[data-system]");if(!b)return;selectedSystem=b.dataset.system;$$("[data-system]").forEach(x=>x.classList.toggle("active",x===b));selectedOrgan="";renderAnatomy()};
+const library=[
+["Menstrual cycle","◷","The menstrual cycle is counted from the first day of one period to the first day of the next. Cycle length and bleeding patterns vary. The commonly quoted 28-day cycle is an average example, not a rule.","Seek clinical advice for persistent changes, very heavy bleeding, severe pain or concerns about missed periods."],
+["PCOS","✿","Polycystic ovary syndrome is a hormonal and metabolic condition. Features can include irregular ovulation, androgen-related symptoms and polycystic ovarian appearance; not everyone has every feature.","Diagnosis requires clinical assessment. An ultrasound alone does not establish PCOS."],
+["Endometriosis","♡","Endometriosis is a condition in which tissue similar to the uterine lining is found outside the uterus. It can be associated with pelvic pain and fertility difficulties.","Severe period pain or pain affecting daily life deserves assessment; pain should not be dismissed."],
+["Breast awareness","◉","Breasts naturally vary in size, shape and texture. Becoming familiar with your usual appearance can help you notice a new or persistent change.","A new lump, skin or nipple change, bloody discharge or persistent focal pain should be assessed."],
+["Thyroid health","⌁","The thyroid makes hormones that help regulate metabolism. Both underactive and overactive thyroid function can affect energy, temperature tolerance and menstrual patterns.","Symptoms overlap with many conditions. A clinician may recommend blood tests such as TSH."],
+["Mental wellbeing","☼","Stress, anxiety and low mood can affect sleep, concentration and daily functioning. Support can include trusted people, counselling and medical care.","If you feel unsafe or at risk of harming yourself, seek immediate local emergency or crisis support."],
+["Pelvic floor","⌂","The pelvic floor is a group of muscles and connective tissues supporting pelvic organs and contributing to bladder, bowel and sexual function.","Pelvic floor problems can involve weakness or excessive tension; a pelvic health professional can guide care."],
+["Cervical screening","▤","Cervical screening looks for HPV infection or cell changes that may increase cervical cancer risk. Screening recommendations depend on age and local guidelines.","Ask a qualified clinician about the screening schedule applicable where you live."]
+];
+function renderLibrary(){$("#libraryCards").innerHTML=library.map(x=>`<article class="library-card"><div class="lib-icon">${x[1]}</div><h3>${x[0]}</h3><p>${x[2]}</p><details><summary>When to seek advice</summary><p>${x[3]}</p></details></article>`).join("")}
+function renderAnalytics(){const logs=state.logs.slice(-30),mental=state.mental.slice(-30),sym={};logs.forEach(x=>x.symptoms.forEach(s=>sym[s]=(sym[s]||0)+1));drawChart("analyticsMood","line",logs.map(x=>x.date.slice(5)),[{label:"Mood",data:logs.map(x=>x.ratings?.mood??null)},{label:"Energy",data:logs.map(x=>x.ratings?.energy??null)}]);drawChart("analyticsSleep","line",logs.map(x=>x.date.slice(5)),[{label:"Sleep hours",data:logs.map(x=>x.sleep)},{label:"Water glasses",data:logs.map(x=>x.water)}]);drawChart("analyticsSymptoms","bar",Object.keys(sym),[{label:"Times logged",data:Object.values(sym)}],{indexAxis:"y"});const ps=state.periods.map(x=>new Date(x.start+"T12:00:00")),diff=ps.slice(1).map((x,i)=>Math.round((x-ps[i])/86400000));drawChart("analyticsCycle","bar",diff.map((_,i)=>`Cycle ${i+1}`),[{label:"Days between starts",data:diff}])}
+async function extractFile(file){if(file.type==="application/pdf"){if(!window.pdfjsLib)throw Error("PDF reader library did not load. Check your internet connection and try again.");pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;let txt="";for(let i=1;i<=pdf.numPages;i++){const page=await pdf.getPage(i),content=await page.getTextContent();txt+=`\n[Page ${i}]\n`+content.items.map(x=>x.str).join(" ")}if(txt.trim().length>30)return txt;throw Error("This PDF appears to be scanned. Please upload a clear JPG/PNG page image for OCR.")}if(!window.Tesseract)throw Error("Image text reader did not load. Check your internet connection.");const result=await Tesseract.recognize(file,"eng");return result.data.text}
+$("#reportFile").onchange=()=>{const f=$("#reportFile").files[0];if(!f)return;if(f.size>15*1024*1024){toast("Please choose a file under 15 MB");return}reportName=f.name;$("#fileMeta").textContent=`Selected: ${f.name} · ${(f.size/1024/1024).toFixed(2)} MB`;$("#extractReport").disabled=false};
+$("#dropZone").ondragover=e=>{e.preventDefault();$("#dropZone").classList.add("dragging")};$("#dropZone").ondragleave=()=>$("#dropZone").classList.remove("dragging");$("#dropZone").ondrop=e=>{e.preventDefault();$("#dropZone").classList.remove("dragging");const f=e.dataTransfer.files[0];if(f){const dt=new DataTransfer();dt.items.add(f);$("#reportFile").files=dt.files;$("#reportFile").dispatchEvent(new Event("change"))}};
+$("#extractReport").onclick=async()=>{const f=$("#reportFile").files[0];if(!f)return;$("#extractReport").disabled=true;$("#reportOutput").textContent="Reading document… This can take a little time for scanned images.";try{reportText=await extractFile(f);if(!reportText.trim())throw Error("No readable text was found.");$("#reportOutput").textContent=reportText;$("#explainReport").disabled=false;$("#downloadReport").disabled=false;$("#printReport").disabled=false;state.reports.unshift({name:reportName,date:new Date().toISOString(),text:reportText.slice(0,30000),summary:"Extracted; not yet AI explained"});state.reports=state.reports.slice(0,10);save();toast("Text extracted. Review it carefully.")}catch(err){$("#reportOutput").textContent=err.message;toast("Could not read the file")}finally{$("#extractReport").disabled=false}};
+async function apiRequest(payload){const url=(state.settings.apiUrl||"").trim();if(!url)throw Error("Add your backend URL in Settings first.");const res=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});const data=await res.json().catch(()=>({}));if(!res.ok)throw Error(data.error||`Backend returned ${res.status}`);return data}
+$("#explainReport").onclick=async()=>{if(!reportText)return;$("#explainReport").disabled=true;$("#reportOutput").textContent="Asking the configured AI service to explain the extracted text…";try{const d=await apiRequest({mode:"report",text:reportText.slice(0,24000),filename:reportName});const answer=d.answer||d.text||"No explanation returned.";$("#reportOutput").textContent=`EXTRACTED DOCUMENT: ${reportName}\n\nAI-ASSISTED EXPLANATION\n\n${answer}\n\nSAFETY NOTE\nThis is an informational explanation, not a diagnosis. Verify extracted values against the original report and discuss them with a qualified clinician.`;const r=state.reports.find(x=>x.name===reportName);if(r)r.summary=answer.slice(0,1500);save();toast("Explanation received")}catch(err){$("#reportOutput").textContent=`AI service unavailable: ${err.message}\n\nYour extracted text is still available above in your browser session. You can configure the backend in Settings.`}finally{$("#explainReport").disabled=false}};
+function download(name,text,type="text/plain"){const a=document.createElement("a"),url=URL.createObjectURL(new Blob([text],{type}));a.href=url;a.download=name;a.click();URL.revokeObjectURL(url)}
+$("#downloadReport").onclick=()=>download("sakhi-report-summary.txt",$("#reportOutput").textContent);
+$("#printReport").onclick=()=>{const w=window.open("","_blank");if(!w)return toast("Allow pop-ups to print this report");w.document.write(`<pre style="white-space:pre-wrap;font:14px Arial;line-height:1.6">${esc($("#reportOutput").textContent)}</pre>`);w.document.close();w.print()};
+function addChat(text,who){const el=document.createElement("div");el.className=`chat-bubble ${who==="user"?"user-bubble":"bot-bubble"}`;el.textContent=text;$("#chatMessages").append(el);$("#chatMessages").scrollTop=$("#chatMessages").scrollHeight}
+const offlineAnswers=[
+[/cycle|period|menstruat/i,"A menstrual cycle is counted from the first day of one period to the first day of the next. Hormonal changes influence the uterine lining and ovulation. Cycle patterns vary, and a 28-day cycle is only an example."],
+[/vulva|vagina/i,"The vulva refers to external genital structures. The vagina is the internal muscular canal that connects the cervix to the outside. They are different anatomical terms."],
+[/pcos|pcod/i,"PCOS is a hormonal and metabolic condition. Diagnosis considers symptoms, medical history and sometimes blood tests or imaging. An ultrasound finding alone does not confirm PCOS."],
+[/endometriosis/i,"Endometriosis is a condition where tissue similar to the uterine lining is found outside the uterus. It can cause pelvic pain, painful periods and sometimes fertility difficulties. A clinician can discuss assessment and treatment options."],
+[/breast/i,"Breast tissue includes lobules, ducts, connective tissue and fat. Breast appearance and texture vary. A new lump or persistent change should be assessed by a clinician."],
+[/stress|anxiety|mood|mental/i,"Stress and mood changes can affect sleep, energy and concentration. Consider a small supportive step and reaching out to someone you trust. If distress persists or feels overwhelming, a mental health professional can help."]
+];
+async function sendChat(q){q=q.trim();if(!q)return;addChat(q,"user");$("#chatQuestion").value="";try{const d=await apiRequest({mode:"chat",message:q,history:[]});const a=d.answer||d.text||"I couldn't get a response.";addChat(a,"bot");if($("#speakReplies").checked)speak(a)}catch{const hit=offlineAnswers.find(([r])=>r.test(q));addChat(hit?hit[1]:"I can offer basic educational information while offline. For a personal health concern, please speak with a qualified clinician. Configure the AI backend in Settings for conversational responses.", "bot")}}
+$("#chatForm").onsubmit=e=>{e.preventDefault();sendChat($("#chatQuestion").value)};$("#clearChat").onclick=()=>{$("#chatMessages").innerHTML="";addChat("Chat cleared. What would you like to explore?","bot")};$(".suggested-prompts").onclick=e=>{const b=e.target.closest("button");if(b)sendChat(b.textContent)};
+const SpeechRec=window.SpeechRecognition||window.webkitSpeechRecognition;
+function listen(onText){if(!SpeechRec){toast("Speech input is not supported in this browser. Try a recent Chrome or Edge version.");return}recognition=new SpeechRec();recognition.lang=state.settings.language||"en-IN";recognition.interimResults=false;recognition.onresult=e=>onText(e.results[0][0].transcript);recognition.onerror=()=>toast("Voice input was unavailable. Check microphone permissions.");recognition.start();toast("Listening… speak now")}
+$("#chatMic").onclick=()=>listen(t=>{$("#chatQuestion").value=t;sendChat(t)});
+function speak(text){if(!("speechSynthesis"in window))return toast("Read-aloud is not supported in this browser.");speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=state.settings.language||"en-IN";speechSynthesis.speak(u)}
+$("#voiceTest").onclick=()=>speak("Hello. This is a voice test from Sakhi. You can use read aloud where your browser supports speech.");
+$("#exportData").onclick=$("#exportDataSettings").onclick=()=>download("sakhi-personal-data.json",JSON.stringify(state,null,2),"application/json");
+$("#deleteData").onclick=()=>{if(confirm("Delete all Sakhi logs, period dates, reports and settings stored in this browser? This cannot be undone.")){localStorage.removeItem(STORE);state=structuredClone(blank);save();renderAll();toast("Local Sakhi data deleted")}};
+$("#saveSettings").onclick=()=>{state.settings.name=$("#userName").value.trim();state.settings.language=$("#voiceLanguage").value;save();$("#greeting").textContent=state.settings.name?`Hello, ${state.settings.name}`:"Hello, welcome back.";toast("Preferences saved")};
+$("#apiUrl").value=state.settings.apiUrl||"";$("#userName").value=state.settings.name||"";$("#voiceLanguage").value=state.settings.language||"en-IN";
+$("#apiUrl").onchange=()=>{state.settings.apiUrl=$("#apiUrl").value.trim();save()};
+$("#testApi").onclick=async()=>{state.settings.apiUrl=$("#apiUrl").value.trim();save();$("#apiStatus").textContent="Testing…";try{const d=await apiRequest({mode:"health"});$("#apiStatus").textContent=d.status||"Connected ✓"}catch(e){$("#apiStatus").textContent=e.message}};
+$("#reducedMotion").checked=!!state.settings.reduceMotion;
+function applyReducedMotion(enabled){document.documentElement.classList.toggle("reduce-motion",enabled);document.documentElement.style.scrollBehavior=enabled?"auto":"smooth"}
+applyReducedMotion(!!state.settings.reduceMotion);
+$("#reducedMotion").onchange=e=>{state.settings.reduceMotion=e.target.checked;save();applyReducedMotion(e.target.checked)};
+function renderAll(){if($("#view-dashboard").classList.contains("active"))renderDashboard();if($("#view-physical").classList.contains("active"))renderPhysicalHistory();if($("#view-mental").classList.contains("active"))renderMental();if($("#view-cycle").classList.contains("active"))renderCalendar();if($("#view-anatomy").classList.contains("active"))renderAnatomy();if($("#view-analytics").classList.contains("active"))renderAnalytics();if($("#view-library").classList.contains("active"))renderLibrary()}
+renderDashboard();renderCalendar();renderAnatomy();renderLibrary();
+})();
