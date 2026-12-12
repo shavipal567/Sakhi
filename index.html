@@ -5,8 +5,7 @@
 <meta name="theme-color" content="#742b52">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.186.1/examples/jsm/"}}</script>
 
-<title>Sakhi 2.0 — Know your body. Be heard.</title>
-<meta name="description" content="Private women's health tracker with cycle-aware insights, a 3D anatomy atlas, plain-language report explainer and a doctor-ready summary.">
+<title>Sakhi 2.0 — Women's Health & Wellness</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
@@ -43,11 +42,6 @@
   <div class="top-actions"><span class="local-pill"><i></i> Your private space</span><button class="avatar" id="profileBtn" title="Profile">S</button></div>
 </header>
 <div class="content">
-<div class="quote-ribbon" aria-live="polite">
-  <span class="quote-spark">✦</span>
-  <div><span class="quote-kicker">A THOUGHT FOR TODAY</span><p id="dailyQuote">Your body deserves curiosity, not criticism.</p></div>
-  <span class="quote-count" id="quoteCount">01 / 40</span>
-</div>
 <section class="view active" id="view-dashboard">
   <div class="welcome-panel">
     <div><span class="eyebrow light">A LITTLE CHECK-IN GOES A LONG WAY</span><h2 id="greeting">Hello, welcome back.</h2><p>Your health is more than a number. Notice patterns, learn what your body is telling you, and take things one day at a time.</p><button class="btn btn-light" data-go="physical">Log today's health <span>→</span></button></div>
@@ -174,30 +168,6 @@
           <button type="button" data-organui-action="hide" disabled>Hide selected</button>
           <span id="anatomyVisibleCount">25 / 27 visible</span>
         </div>
-        <div class="organui-lab" role="group" aria-label="Visualisation controls">
-          <div class="organui-lab-row">
-            <label class="organui-slider"><span>Explode</span><input type="range" id="anatomyExplode" min="0" max="100" value="0" disabled aria-label="Explode the model"></label>
-            <label class="organui-slider"><span>X-ray</span><input type="range" id="anatomyXray" min="5" max="60" value="22" disabled aria-label="Transparency of unselected structures"></label>
-            <button type="button" data-organui-action="spin" aria-pressed="false" disabled>⟳ Auto-rotate</button>
-            <button type="button" data-organui-action="snapshot" disabled>⤓ Save image</button>
-          </div>
-          <div class="organui-lab-row">
-            <span class="organui-mini-label">SHOW GROUPS</span>
-            <div id="anatomyGroupChips" class="organui-chips"></div>
-          </div>
-          <div class="organui-lab-row">
-            <label class="organui-phase"><span class="organui-mini-label">CYCLE PHASE</span>
-              <select id="anatomyPhase" disabled aria-label="Highlight the structures most active in a cycle phase">
-                <option value="off">Off</option>
-                <option value="current">My current phase (from my logs)</option>
-                <option value="Menstrual">Menstrual</option>
-                <option value="Follicular">Follicular</option>
-                <option value="Ovulation window">Ovulation window</option>
-                <option value="Luteal">Luteal</option>
-              </select></label>
-            <p id="anatomyPhaseNote" class="organui-phase-note" hidden></p>
-          </div>
-        </div>
       </section>
 
       <section class="organui-tour">
@@ -219,8 +189,6 @@
         <div class="organui-panel-kicker"><span class="eyebrow">STRUCTURE DETAILS</span><span id="anatomySelectedGroup">SELECT A PART</span></div>
         <div class="organui-selected-title"><span id="anatomySelectedColor"></span><h3 id="anatomySelectedName">Explore the model</h3></div>
         <p id="anatomySelectedText">Click any structure in the 3D model or select a name below to highlight it and learn its function.</p>
-        <div id="anatomyRelated" class="organui-related" hidden></div>
-        <div id="anatomyWhy" class="organui-why" hidden></div>
         <div class="organui-selection-tip">The selected structure glows in its anatomical colour. Surrounding structures become translucent so you can see its position.</div>
       </section>
 
@@ -278,6 +246,5 @@
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="app.js"></script>
-<script src="insights.js"></script>
 <script type="module" src="anatomy-3d.js"></script>
 </body></html>
