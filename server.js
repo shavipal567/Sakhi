@@ -1,4 +1,4 @@
-// Sakhi 2.0 optional AI backend. Keep OPENAI_API_KEY on the server only.
+// Sakhi optional AI backend. Keep OPENAI_API_KEY on the server only.
 require("dotenv").config();
 const express = require("express");
 const cors = require("cors");

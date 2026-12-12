@@ -1,4 +1,4 @@
-# Sakhi 2.0 — Women's Health & Wellness Companion
+# Sakhi — Women's Health & Wellness Companion
 
 A responsive browser-based women's health learning and tracking application with an optional AI backend.
 
@@ -10,7 +10,6 @@ A responsive browser-based women's health learning and tracking application with
 - Mental wellness check-ins, journaling and breathing exercise
 - Period date calendar and cycle history
 - Interactive dimensional-style, labelled anatomy explorer: reproductive system, vulva/external anatomy, breast anatomy, pelvic floor and endocrine system
-- Rotating set of 40 original wellness affirmations that cycle through the app
 - PDF text extraction and image OCR (JPG/PNG/WEBP)
 - Optional AI-assisted report explanation and conversational assistant
 - Browser speech input and read-aloud (where supported)
@@ -64,7 +63,7 @@ The Sakhi Anatomy Explorer now uses the actual `public/models/reproductive.glb` 
 
 ## Run Sakhi
 1. Extract the ZIP.
-2. Open a terminal in the extracted `sakhi-2` folder.
+2. Open a terminal in the extracted `sakhi` folder.
 3. Run `npm install` once, then `npm start`.
 4. Open `http://localhost:3000` and select **Anatomy explorer**.
 
@@ -82,4 +81,4 @@ The 4.0 MB GLB is bundled locally at `public/models/reproductive.glb`; structure
 The model has 27 selectable structures: uterine regions, cervix, vagina, uterine tubes and their named regions, ovaries, supporting ligaments, uterine arteries and veins, and urinary bladder. It does not contain pelvic bones, vulva or pelvic-floor muscles. The upstream repository states expert anatomical review is pending. Use for education only, not diagnosis. Preserve the HuBMAP Human Reference Atlas CC BY 4.0 attribution in the anatomy interface and `public/models/ATTRIBUTION.md`.
 
 ## Run locally
-Extract the ZIP, open a terminal in the `sakhi-2.0` folder, run `npm install`, then `npm start`, and visit `http://localhost:3000`. Do not open `index.html` directly from the file system; the local server is required to serve the GLB and metadata files.
+Extract the ZIP, open a terminal in the `sakhi` folder, run `npm install`, then `npm start`, and visit `http://localhost:3000`. Do not open `index.html` directly from the file system; the local server is required to serve the GLB and metadata files.

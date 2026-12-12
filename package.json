@@ -1,9 +1,12 @@
 {
-  "name": "sakhi-womens-health",
-  "version": "2.0.0",
+  "name": "sakhi",
+  "version": "1.0.0",
   "private": true,
   "description": "Sakhi women's health and wellness companion",
-  "scripts": { "start": "node server.js", "dev": "node --watch server.js" },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
   "dependencies": {
     "cors": "^2.8.5",
     "dotenv": "^16.4.5",
