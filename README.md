@@ -82,3 +82,8 @@ The model has 27 selectable structures: uterine regions, cervix, vagina, uterine
 
 ## Run locally
 Extract the ZIP, open a terminal in the `sakhi` folder, run `npm install`, then `npm start`, and visit `http://localhost:3000`. Do not open `index.html` directly from the file system; the local server is required to serve the GLB and metadata files.
+
+
+## Personal health pattern insights
+
+The analytics view includes local, descriptive summaries of recent physical and mental check-ins, such as frequently logged symptoms and average recorded sleep. When enough entries are available, it may display a cautious comparison of symptom logging on lower-sleep versus other logged days. This is simple rule-based analysis of the user's own browser-stored entries; it does not train or run a machine-learning model, diagnose conditions, predict illness, or establish causation. Insights are limited by the completeness and consistency of user-entered data.

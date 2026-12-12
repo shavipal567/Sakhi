@@ -126,7 +126,60 @@ const library=[
 ["Cervical screening","▤","Cervical screening looks for HPV infection or cell changes that may increase cervical cancer risk. Screening recommendations depend on age and local guidelines.","Ask a qualified clinician about the screening schedule applicable where you live."]
 ];
 function renderLibrary(){$("#libraryCards").innerHTML=library.map(x=>`<article class="library-card"><div class="lib-icon">${x[1]}</div><h3>${x[0]}</h3><p>${x[2]}</p><details><summary>When to seek advice</summary><p>${x[3]}</p></details></article>`).join("")}
-function renderAnalytics(){const logs=state.logs.slice(-30),mental=state.mental.slice(-30),sym={};logs.forEach(x=>x.symptoms.forEach(s=>sym[s]=(sym[s]||0)+1));drawChart("analyticsMood","line",logs.map(x=>x.date.slice(5)),[{label:"Mood",data:logs.map(x=>x.ratings?.mood??null)},{label:"Energy",data:logs.map(x=>x.ratings?.energy??null)}]);drawChart("analyticsSleep","line",logs.map(x=>x.date.slice(5)),[{label:"Sleep hours",data:logs.map(x=>x.sleep)},{label:"Water glasses",data:logs.map(x=>x.water)}]);drawChart("analyticsSymptoms","bar",Object.keys(sym),[{label:"Times logged",data:Object.values(sym)}],{indexAxis:"y"});const ps=state.periods.map(x=>new Date(x.start+"T12:00:00")),diff=ps.slice(1).map((x,i)=>Math.round((x-ps[i])/86400000));drawChart("analyticsCycle","bar",diff.map((_,i)=>`Cycle ${i+1}`),[{label:"Days between starts",data:diff}])}
+function renderPatternInsights(){
+  const host=$("#patternInsights"); if(!host)return;
+  const logs=state.logs.slice().sort((a,b)=>a.date.localeCompare(b.date)).slice(-30);
+  const mental=state.mental.slice().sort((a,b)=>a.date.localeCompare(b.date)).slice(-30);
+  const cards=[];
+  const symptomCounts={};
+  logs.forEach(x=>(x.symptoms||[]).forEach(s=>symptomCounts[s]=(symptomCounts[s]||0)+1));
+  const ranked=Object.entries(symptomCounts).sort((a,b)=>b[1]-a[1]);
+  const daysWithSymptoms=logs.filter(x=>(x.symptoms||[]).length).length;
+  if(logs.length>=3){
+    cards.push(`<article class="pattern-card"><span class="pattern-kicker">CHECK-IN SNAPSHOT</span><strong>${logs.length} physical check-ins</strong><p>You logged symptoms on ${daysWithSymptoms} of these days. ${ranked.length?`You recorded ${Object.keys(symptomCounts).length} different symptom type(s).`:"No symptoms were selected in this period."}</p></article>`);
+    if(ranked.length){
+      const [name,count]=ranked[0];
+      cards.push(`<article class="pattern-card"><span class="pattern-kicker">MOST LOGGED</span><strong>${esc(name)}</strong><p>Recorded on ${count} of your ${logs.length} recent physical check-ins. This reflects what you chose to log, not severity or a diagnosis.</p></article>`);
+    }
+  }
+  const sleepRows=logs.filter(x=>Number.isFinite(Number(x.sleep))&&x.sleep!==null&&x.sleep!=="");
+  const sleepValues=sleepRows.map(x=>Number(x.sleep)).sort((a,b)=>a-b);
+  if(sleepRows.length>=3){
+    const mid=sleepValues[Math.floor(sleepValues.length/2)];
+    const avg=sleepValues.reduce((a,b)=>a+b,0)/sleepValues.length;
+    cards.push(`<article class="pattern-card"><span class="pattern-kicker">SLEEP OVERVIEW</span><strong>${avg.toFixed(1)} hours average</strong><p>Across ${sleepRows.length} check-ins with sleep recorded. Your median logged sleep was ${mid.toFixed(1)} hours.</p></article>`);
+  }
+  const paired=logs.filter(x=>Number.isFinite(Number(x.sleep))&&x.sleep!==null&&x.sleep!==""&&(x.symptoms||[]).length>=0);
+  if(paired.length>=6){
+    const sorted=paired.map(x=>Number(x.sleep)).sort((a,b)=>a-b);
+    const median=sorted[Math.floor(sorted.length/2)];
+    const lower=paired.filter(x=>Number(x.sleep)<median);
+    const higher=paired.filter(x=>Number(x.sleep)>=median);
+    const rate=arr=>arr.length?arr.filter(x=>(x.symptoms||[]).length>0).length/arr.length:null;
+    const lowRate=rate(lower),highRate=rate(higher);
+    if(lower.length>=2&&higher.length>=2&&lowRate!==null&&highRate!==null&&Math.abs(lowRate-highRate)>=.25){
+      const direction=lowRate>highRate?"more often":"less often";
+      cards.push(`<article class="pattern-card pattern-observation"><span class="pattern-kicker">POSSIBLE CO-PATTERN</span><strong>Sleep and symptom logs</strong><p>In these entries, days below your median sleep (${median.toFixed(1)} hours) had symptoms recorded ${Math.round(lowRate*100)}% of the time, compared with ${Math.round(highRate*100)}% on other days. Symptoms were ${direction} logged on lower-sleep days. This is a small personal-data observation, not evidence of cause and effect.</p></article>`);
+    }
+  }
+  if(mental.length>=3){
+    const mood=mental.map(x=>x.ratings?.mood).filter(v=>Number.isFinite(Number(v))).map(Number);
+    const stress=mental.map(x=>x.ratings?.stress).filter(v=>Number.isFinite(Number(v))).map(Number);
+    const mean=a=>a.length?a.reduce((s,v)=>s+v,0)/a.length:null;
+    if(mood.length>=3||stress.length>=3){
+      const bits=[];
+      if(mood.length>=3)bits.push(`average mood rating ${mean(mood).toFixed(1)}/5 across ${mood.length} entries`);
+      if(stress.length>=3)bits.push(`average stress rating ${mean(stress).toFixed(1)}/5 across ${stress.length} entries`);
+      cards.push(`<article class="pattern-card"><span class="pattern-kicker">MENTAL WELLNESS SNAPSHOT</span><strong>Your recent check-ins</strong><p>${bits.join("; ")}. Ratings are personal reflections and are not clinical assessments.</p></article>`);
+    }
+  }
+  if(!cards.length){
+    host.innerHTML='<div class="pattern-empty"><strong>Start with a few check-ins</strong><p>Log at least 3 physical or mental check-ins to see a personal summary. Possible co-patterns are shown only when there are enough matching entries.</p></div>';
+    return;
+  }
+  host.innerHTML=cards.join("")+'<p class="pattern-disclaimer">These summaries describe only the entries saved in this browser. Missing or inconsistent logs can change the picture. They do not diagnose, predict illness, or establish that one factor causes another. Discuss persistent or worrying symptoms with a qualified healthcare professional.</p>';
+}
+function renderAnalytics(){const logs=state.logs.slice(-30),mental=state.mental.slice(-30),sym={};logs.forEach(x=>(x.symptoms||[]).forEach(s=>sym[s]=(sym[s]||0)+1));drawChart("analyticsMood","line",logs.map(x=>x.date.slice(5)),[{label:"Mood",data:logs.map(x=>x.ratings?.mood??null)},{label:"Energy",data:logs.map(x=>x.ratings?.energy??null)}]);drawChart("analyticsSleep","line",logs.map(x=>x.date.slice(5)),[{label:"Sleep hours",data:logs.map(x=>x.sleep)},{label:"Water glasses",data:logs.map(x=>x.water)}]);drawChart("analyticsSymptoms","bar",Object.keys(sym),[{label:"Times logged",data:Object.values(sym)}],{indexAxis:"y"});const ps=state.periods.map(x=>new Date(x.start+"T12:00:00")),diff=ps.slice(1).map((x,i)=>Math.round((x-ps[i])/86400000));drawChart("analyticsCycle","bar",diff.map((_,i)=>`Cycle ${i+1}`),[{label:"Days between starts",data:diff}]);renderPatternInsights()}
 async function extractFile(file){if(file.type==="application/pdf"){if(!window.pdfjsLib)throw Error("PDF reader library did not load. Check your internet connection and try again.");pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;let txt="";for(let i=1;i<=pdf.numPages;i++){const page=await pdf.getPage(i),content=await page.getTextContent();txt+=`\n[Page ${i}]\n`+content.items.map(x=>x.str).join(" ")}if(txt.trim().length>30)return txt;throw Error("This PDF appears to be scanned. Please upload a clear JPG/PNG page image for OCR.")}if(!window.Tesseract)throw Error("Image text reader did not load. Check your internet connection.");const result=await Tesseract.recognize(file,"eng");return result.data.text}
 $("#reportFile").onchange=()=>{const f=$("#reportFile").files[0];if(!f)return;if(f.size>15*1024*1024){toast("Please choose a file under 15 MB");return}reportName=f.name;$("#fileMeta").textContent=`Selected: ${f.name} · ${(f.size/1024/1024).toFixed(2)} MB`;$("#extractReport").disabled=false};
 $("#dropZone").ondragover=e=>{e.preventDefault();$("#dropZone").classList.add("dragging")};$("#dropZone").ondragleave=()=>$("#dropZone").classList.remove("dragging");$("#dropZone").ondrop=e=>{e.preventDefault();$("#dropZone").classList.remove("dragging");const f=e.dataTransfer.files[0];if(f){const dt=new DataTransfer();dt.items.add(f);$("#reportFile").files=dt.files;$("#reportFile").dispatchEvent(new Event("change"))}};

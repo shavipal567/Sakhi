@@ -218,6 +218,11 @@
 
 <section class="view" id="view-analytics">
   <div class="intro-row"><div><span class="eyebrow">NOTICE PATTERNS, NOT PERFECTION</span><h2>Your health analytics</h2><p>Explore your logs over time. Visualisations appear as you add records.</p></div><span class="section-emoji">⌁</span></div>
+  <div class="pattern-panel panel">
+    <div class="panel-heading"><div><span class="eyebrow">PERSONAL HEALTH PATTERNS</span><h3>What your check-ins show</h3></div><span class="pattern-tag">Based on your entries</span></div>
+    <p class="muted pattern-intro">Sakhi looks for simple patterns in the information you choose to log. These observations are descriptive, not diagnoses or proof that one factor causes another.</p>
+    <div id="patternInsights" class="pattern-insights" aria-live="polite"><p class="muted">Your personal insights will appear as you add check-ins.</p></div>
+  </div>
   <div class="analytics-grid"><article class="panel"><span class="eyebrow">WELLNESS SIGNALS</span><h3>Mood, stress & energy</h3><canvas id="analyticsMood" height="150"></canvas></article><article class="panel"><span class="eyebrow">REST & ROUTINE</span><h3>Sleep and hydration</h3><canvas id="analyticsSleep" height="150"></canvas></article><article class="panel"><span class="eyebrow">SYMPTOM FREQUENCY</span><h3>Most logged symptoms</h3><canvas id="analyticsSymptoms" height="150"></canvas></article><article class="panel"><span class="eyebrow">CYCLE OBSERVATIONS</span><h3>Recorded cycle lengths</h3><canvas id="analyticsCycle" height="150"></canvas></article></div>
   <div class="panel"><div class="panel-heading"><div><span class="eyebrow">YOUR DATA</span><h3>Export your records</h3></div><button class="btn btn-outline" id="exportData">Download my data (JSON)</button></div><p class="muted">Export a copy of your logs, cycle dates and report summaries. Keep it somewhere private.</p></div>
 </section>
